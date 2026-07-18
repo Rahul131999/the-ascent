@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Rahul Saharan — Software Engineer. A journey up the mountain." />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Rahul Saharan · The Ascent</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Three.js, vendored locally (no build step, no runtime CDN, works offline).
+       Loaded only when WebGL is available, via a dynamic import in app.js. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Loading veil -->
+  <div id="loader" class="loader">
+    <div class="loader__peak" aria-hidden="true">
+      <svg viewBox="0 0 64 48" width="64" height="48"><path d="M2 46 L24 6 L36 26 L46 14 L62 46 Z"/></svg>
+    </div>
+    <p class="loader__text">Charting the route…</p>
+  </div>
+
+  <!-- The 3D scene renders here, fixed behind everything -->
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <!-- Heads-up display: altitude gauge + trail map -->
+  <header class="hud" aria-hidden="true">
+    <div class="hud__brand">
+      <span class="hud__mark">▲</span>
+      <span class="hud__name" id="hudName">Rahul Saharan</span>
+    </div>
+
+    <div class="hud__altitude">
+      <div class="hud__alt-track"><div class="hud__alt-fill" id="altFill"></div></div>
+      <div class="hud__alt-read"><span id="altValue">0</span> m</div>
+    </div>
+  </header>
+
+  <!-- Trail map: vertical dotted nav down the right edge -->
+  <nav class="trailmap" id="trailmap" aria-label="Trail map"></nav>
+
+  <!-- Scroll hint -->
+  <div class="scroll-hint" id="scrollHint">
+    <span>Begin the ascent</span>
+    <span class="scroll-hint__arrow">▾</span>
+  </div>
+
+  <!-- Checkpoint toast (announces each waypoint reached) -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast__badge">✓</span>
+    <span class="toast__text"><b id="toastName"></b><span id="toastAlt"></span></span>
+  </div>
+
+  <!-- Content overlay: one section per waypoint, injected by app.js -->
+  <main id="trail" class="trail"></main>
+
+  <!-- Fallback shown if WebGL is unavailable; also holds no-JS message -->
+  <noscript>
+    <div class="fallback">
+      <h1>Rahul Saharan</h1>
+      <p>Software Engineer. This portfolio needs JavaScript enabled to render its journey.</p>
+    </div>
+  </noscript>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
