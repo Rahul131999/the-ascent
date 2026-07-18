@@ -75,7 +75,7 @@ modules under `src/`.
 | `scenery.js` | ranges, forest, rocks, meadows, clouds, birds, stars (all kept off the path) |
 | `characters.js` | the leader, crew and dog rigs, steaming mugs + reusable smoke/steam |
 | `camp.js` | the summit camp (cooking pot, smoke, lantern, seated team with mugs, tents, dog) |
-| `rescue.js` | the cliff-side rescue set-piece (rocky bluff, rope handline, hauled-up teammate) |
+| `passage.js` | the narrow cliff-side rope passage (rocky bluff, handline) the team steady on |
 | `postfx.js` | optional bloom post-processing |
 
 Everything that must sit on the ground samples `heightfield.terrainHeight()`, so
@@ -89,8 +89,8 @@ obstacles and the team never clips through anything.
   three-band sky with a sun halo, slope-based terrain (grass / rock / snow), a
   pine tree-line, meadow flowers, scattered boulders, rivers with source tarns
   and a plank footbridge, a cascade waterfall, gliding birds, a drifting sea of
-  clouds, a team of climbers with a dog, a **cliff-side rescue** near the top, a
-  **summit camp** (cooking pot, campfire smoke, steaming mugs), and a
+  clouds, a team of climbers with a dog, a **cliff-side rope passage** near the
+  top, a **summit camp** (cooking pot, campfire smoke, steaming mugs), and a
   sunrise → day → golden hour → dusk arc.
 - **Performance** — low-poly geometry, `InstancedMesh` for the forest/rocks,
   capped pixel ratio, render pauses when the tab is hidden. Under

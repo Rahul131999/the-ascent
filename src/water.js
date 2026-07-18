@@ -38,8 +38,9 @@ export function buildRivers() {
     const dir = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
     const perp = new THREE.Vector3(dir.z, 0, -dir.x);
     const pts = [];
-    for (let k = 0; k <= 32; k++) {
-      const f = k / 32;
+    const STEPS = 60;                                // dense, so no land pokes through lengthwise
+    for (let k = 0; k <= STEPS; k++) {
+      const f = k / STEPS;
       const r = 22 + f * 126;                        // flows outward (downhill)
       const meander = Math.sin(f * Math.PI * 1.7) * 5.5 * bend * f;   // smoother bends
       const x = dir.x * r + perp.x * meander;
@@ -48,22 +49,29 @@ export function buildRivers() {
     }
     const width = 2.0;
 
-    // A source tarn where the river emerges near the snowline.
+    // A source tarn where the river emerges near the snowline (floated above the
+    // highest ground under it so it reads as water sitting on the land).
     const src = pts[0];
+    let tarnY = terrainHeight(src.x, src.z);
+    for (let a = 0; a < 6; a++) {
+      const ang = (a / 6) * Math.PI * 2;
+      tarnY = Math.max(tarnY, terrainHeight(src.x + Math.cos(ang) * 3.0, src.z + Math.sin(ang) * 3.0));
+    }
     const tarn = new THREE.Mesh(
       new THREE.CircleGeometry(3.4, 20),
       new THREE.MeshStandardMaterial({ color: "#6fb0e0", transparent: true, opacity: 0.85, roughness: 0.15, metalness: 0.2 })
     );
     tarn.rotation.x = -Math.PI / 2;
-    tarn.position.set(src.x, terrainHeight(src.x, src.z) + 0.14, src.z);
+    tarn.position.set(src.x, tarnY + 0.22, src.z);
     group.add(tarn);
 
-    // Wet rocky banks sit just under and beside the water surface.
-    const bank = new THREE.Mesh(drapedRibbonGeometry(pts, width + 1.1, 0.06), bankMat);
+    // Wet rocky banks drape to the ground; the water surface floats just above
+    // the land across its full width so it never sinks below it.
+    const bank = new THREE.Mesh(drapedRibbonGeometry(pts, width + 1.1, 0.1), bankMat);
     bank.receiveShadow = true;
     group.add(bank);
 
-    const stream = new THREE.Mesh(drapedRibbonGeometry(pts, width, 0.16, 0.09), water);
+    const stream = new THREE.Mesh(drapedRibbonGeometry(pts, width, 0.3, 0.09, true), water);
     stream.receiveShadow = true;
     group.add(stream);
 
@@ -84,7 +92,7 @@ export function buildRivers() {
 
     // Offer a mid-slope crossing point on the first river for a footbridge.
     if (ri === 0) {
-      const k = 7;                                   // ~mid-slope, in view on the climb
+      const k = Math.round((pts.length - 1) * 0.22); // ~mid-slope, in view on the climb
       const c = pts[k];
       const flow = new THREE.Vector3().subVectors(pts[k + 1], pts[k - 1]);
       flow.y = 0; flow.normalize();
@@ -117,7 +125,7 @@ export function buildWaterfall() {
   const dir = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
   const perp = new THREE.Vector3(dir.z, 0, -dir.x);
   const pts = [];
-  const steps = 22;
+  const steps = 34;                                  // dense, so no rock pokes through the water
   for (let k = 0; k <= steps; k++) {
     const f = k / steps;
     const r = rTop + (rBot - rTop) * f;
@@ -125,7 +133,7 @@ export function buildWaterfall() {
     pts.push(new THREE.Vector3(dir.x * r + perp.x * wob, 0, dir.z * r + perp.z * wob));
   }
 
-  // Dark wet rock chute the water races over.
+  // Dark wet rock chute the water races over (draped to the ground).
   const chute = new THREE.Mesh(
     drapedRibbonGeometry(pts, 2.6, 0.05),
     new THREE.MeshStandardMaterial({ color: "#474c52", roughness: 1, side: THREE.DoubleSide })
@@ -133,11 +141,11 @@ export function buildWaterfall() {
   chute.receiveShadow = true;
   group.add(chute);
 
-  // Blue body of water for depth.
+  // Blue body of water for depth — floated above the land across its width.
   const waterTex = makeWaterTexture();
   waterTex.repeat.set(1, 4);
   const blue = new THREE.Mesh(
-    drapedRibbonGeometry(pts, 2.0, 0.10, 0.12),
+    drapedRibbonGeometry(pts, 2.0, 0.18, 0.12, true),
     new THREE.MeshStandardMaterial({ map: waterTex, color: "#6fb0e0", transparent: true, opacity: 0.72, roughness: 0.25, side: THREE.DoubleSide })
   );
   group.add(blue);
@@ -146,7 +154,7 @@ export function buildWaterfall() {
   const foamTex = makeFoamTexture();
   foamTex.repeat.set(1, 7);
   const white = new THREE.Mesh(
-    drapedRibbonGeometry(pts, 1.5, 0.14, 0.22),
+    drapedRibbonGeometry(pts, 1.5, 0.26, 0.22, true),
     new THREE.MeshStandardMaterial({ map: foamTex, color: "#eef6ff", transparent: true, opacity: 0.95, roughness: 0.5, emissive: "#22405a", emissiveIntensity: 0.12, side: THREE.DoubleSide, depthWrite: false })
   );
   group.add(white);

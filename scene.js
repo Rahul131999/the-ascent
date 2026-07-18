@@ -28,7 +28,7 @@ import { buildTerrain } from "./src/terrain.js";
 import { buildTrail, makeTrailClearance, buildBridge } from "./src/trail.js";
 import { buildHiker, buildDog } from "./src/characters.js";
 import { buildCamp } from "./src/camp.js";
-import { buildRescue } from "./src/rescue.js";
+import { buildPassage } from "./src/passage.js";
 import { buildRivers, buildWaterfall } from "./src/water.js";
 import {
   buildRanges, buildTrees, buildRocks, buildMeadows,
@@ -55,21 +55,9 @@ const CREW = [
 // so every figure always stands *on* the trail instead of sinking into the slope.
 const TRAIL_SURFACE = 0.14;
 
-// The cliff-rescue set-piece window (in progress units) near the top of the
-// climb. The leader dwells at its midpoint while the rescue plays out.
-const RES_T0 = 0.70, RES_T1 = 0.84, RES_TR = (RES_T0 + RES_T1) / 2;
-
-/**
- * Remap the leader's trail parameter so the team slows to a near-stop at the
- * rescue ledge (a flat spot at the window's midpoint) and then continues —
- * continuous at both ends, so there's no jump in position.
- */
-function leaderParam(t) {
-  if (t <= RES_T0 || t >= RES_T1) return t;
-  const u = (t - RES_T0) / (RES_T1 - RES_T0);
-  const e = u + Math.sin(u * Math.PI * 2) / (Math.PI * 2); // flat slope at u = 0.5
-  return RES_T0 + (RES_T1 - RES_T0) * e;
-}
+// The narrow cliff-side rope passage near the top of the climb. Through this
+// window the team steady themselves on the handline as they move across.
+const PASS_T0 = 0.70, PASS_T1 = 0.84, PASS_TR = (PASS_T0 + PASS_T1) / 2;
 
 export function createScene(canvas, opts = {}) {
   const reduced = !!opts.reducedMotion;
@@ -125,10 +113,10 @@ export function createScene(canvas, opts = {}) {
     return { rig, ...c };
   });
 
-  // ---- Cliff-side rescue set-piece near the top --------------------------
-  const rescue = buildRescue(trail, RES_TR);
-  enableShadows(rescue.group);
-  scene.add(rescue.group);
+  // ---- Cliff-side rope passage near the top ------------------------------
+  const passage = buildPassage(trail, PASS_TR);
+  enableShadows(passage.group);
+  scene.add(passage.group);
 
   // ---- Summit camp -------------------------------------------------------
   const campCenter = new THREE.Vector3(10, terrainHeight(10, -6) + 0.2, -6);
@@ -158,7 +146,15 @@ export function createScene(canvas, opts = {}) {
   const _cp = new THREE.Vector3(), _ca = new THREE.Vector3(), _cb = new THREE.Vector3();
   const _cdir = new THREE.Vector3(), _cout = new THREE.Vector3();
   const _campPos = new THREE.Vector3(), _campLook = new THREE.Vector3();
-  const _rescPos = new THREE.Vector3(), _rescLook = new THREE.Vector3();
+
+  /** Reach the rope-side (outward) arm out to steady on the handline, blended
+   *  in by `mix`. Picks the arm on the cliff side from the figure's heading. */
+  function holdRope(rig, yaw, mix) {
+    const sideDot = -_out.x * Math.cos(yaw) + _out.z * Math.sin(yaw);
+    const arm = sideDot >= 0 ? rig.armR : rig.armL;
+    arm.rotation.z = (sideDot >= 0 ? -1 : 1) * 1.15 * mix;
+    arm.rotation.x = arm.rotation.x * (1 - mix) + 0.25 * mix;
+  }
 
   /** Position a walking figure `rig` at trail parameter `ct` with side offset. */
   function placeWalker(rig, ct, side, ph) {
@@ -187,7 +183,7 @@ export function createScene(canvas, opts = {}) {
   }
 
   function placeRig(t, phase) {
-    const tt = clamp01(leaderParam(t));   // dwell at the rescue ledge, else = t
+    const tt = clamp01(t);
     trail.getPointAt(tt, _p);
     trail.getPointAt(clamp01(tt + 0.012), _ahead);
     trail.getPointAt(clamp01(tt - 0.012), _behind);
@@ -200,38 +196,25 @@ export function createScene(canvas, opts = {}) {
 
     const summit = smoothstep(0.85, 1.0, t);
 
-    // Cliff rescue: faller state (0 dangling → 1 saved), and how "in" the scene
-    // we are (0 at the window edges, 1 at the midpoint) for pose + camera.
-    let rescueP = 0, rescueMix = 0;
-    if (t <= RES_T0) rescueP = 0;
-    else if (t >= RES_T1) rescueP = 1;
-    else {
-      const u = (t - RES_T0) / (RES_T1 - RES_T0);
-      rescueP = smoothstep(0.2, 0.85, u);
-      rescueMix = Math.sin(u * Math.PI); // eases in and back out over the window
+    // How much the team steady themselves on the rope through the cliff passage
+    // (0 at the window edges, 1 across the middle).
+    let passMix = 0;
+    if (t > PASS_T0 && t < PASS_T1) {
+      const u = (t - PASS_T0) / (PASS_T1 - PASS_T0);
+      passMix = smoothstep(0, 0.2, u) * (1 - smoothstep(0.8, 1, u));
     }
-    rescue.update(rescueP);
 
     // Leader (walks the path flush with the ground — grounded on the terrain
     // directly beneath, not the smoothed curve height, so he never sinks in).
     const bob = Math.abs(Math.sin(phase)) * 0.07;
-    hiker.group.position.set(_p.x, terrainHeight(_p.x, _p.z) + TRAIL_SURFACE + bob * (1 - rescueMix), _p.z);
-    if (rescueMix > 0.5) {
-      // Turn to the drop and reach out to haul the teammate up.
-      hiker.group.rotation.y = Math.atan2(_out.x, _out.z);
-      const reach = 1.15 + 0.25 * (1 - rescueP);
-      hiker.armL.rotation.x = reach;
-      hiker.armR.rotation.x = reach;
-      hiker.legL.rotation.x = 0.28;   // braced stance
-      hiker.legR.rotation.x = -0.32;
-    } else {
-      hiker.group.rotation.y = Math.atan2(_dir.x, _dir.z);
-      const sw = Math.sin(phase) * 0.32;
-      hiker.legL.rotation.x = sw;
-      hiker.legR.rotation.x = -sw;
-      hiker.armL.rotation.x = -sw * 0.5;
-      hiker.armR.rotation.x = sw * 0.5;
-    }
+    hiker.group.position.set(_p.x, terrainHeight(_p.x, _p.z) + TRAIL_SURFACE + bob, _p.z);
+    hiker.group.rotation.y = Math.atan2(_dir.x, _dir.z);
+    const sw = Math.sin(phase) * 0.32;
+    hiker.legL.rotation.x = sw;
+    hiker.legR.rotation.x = -sw;
+    hiker.armL.rotation.x = -sw * 0.5;
+    hiker.armR.rotation.x = sw * 0.5;
+    if (passMix > 0) holdRope(hiker, hiker.group.rotation.y, passMix);
     hiker.group.visible = summit < 0.6;
 
     // Dog, trotting a little ahead and to the side (grounded on its own footfall).
@@ -249,17 +232,11 @@ export function createScene(canvas, opts = {}) {
     dog.tail.rotation.z = Math.sin(phase * 2.2) * 0.28;
     dog.group.visible = summit < 0.6;
 
-    // Crew, staggered ahead of the leader (they gather to watch the rescue).
+    // Crew, staggered ahead of the leader (they steady on the rope too).
     for (const c of crew) {
       placeWalker(c.rig, clamp01(tt + c.tOff), c.side, phase + c.phase);
       c.rig.group.visible = summit < 0.5;
-      if (rescueMix > 0.5) {
-        c.rig.group.rotation.y = Math.atan2(_out.x, _out.z); // face the drop
-        c.rig.legL.rotation.x = 0.05;                        // stand still, watching
-        c.rig.legR.rotation.x = -0.05;
-        c.rig.armL.rotation.x = 0;
-        c.rig.armR.rotation.x = 0;
-      }
+      if (passMix > 0) holdRope(c.rig, c.rig.group.rotation.y, passMix);
     }
 
     // Follow camera → blends into a fixed campfire view at the summit.
@@ -269,15 +246,6 @@ export function createScene(canvas, opts = {}) {
     const up = 5.5 + intro * 20;
     camera.position.copy(_p).addScaledVector(_dir, -back).addScaledVector(_out, side).addScaledVector(UP, up);
     _look.copy(_p).addScaledVector(_dir, 3).addScaledVector(UP, 2.4);
-    // Ease out over the edge to look back at the rescue (a variation of the
-    // follow shot, so the blend in and out stays smooth).
-    if (rescueMix > 0) {
-      const gy = terrainHeight(_p.x, _p.z);
-      _rescPos.set(_p.x - _dir.x * 4 + _out.x * 9, gy + 5, _p.z - _dir.z * 4 + _out.z * 9);
-      _rescLook.set(_p.x + _out.x * 2.6, gy + 0.4, _p.z + _out.z * 2.6);
-      camera.position.lerp(_rescPos, rescueMix);
-      _look.lerp(_rescLook, rescueMix);
-    }
     if (summit > 0) {
       _campPos.set(campCenter.x + 2, campCenter.y + 6.5, campCenter.z + 13.5);
       _campLook.set(campCenter.x, campCenter.y + 1.3, campCenter.z);

@@ -1,39 +1,28 @@
 // ============================================================================
-//  rescue.js — the cliff-side set-piece near the top of the climb. The trail
-//  narrows to a rocky bluff strung with a rope handline; a teammate has slipped
-//  over the steep edge and clings to the rubble below. As the leader arrives he
-//  braces, reaches down, and hauls them back up onto the ledge — safe.
+//  passage.js — the narrow cliff-side stretch near the top of the climb: the
+//  trail pinches to a rocky bluff above a steep drop, with a fixed rope strung
+//  on posts as a handline. The team steadies themselves on the rope as they
+//  move through (the pose is driven from scene.js while they pass).
 //
-//  Everything stays grounded on the real terrain (the mountain is smooth, with
-//  no sheer walls), so the faller scrambles up the steep rocky edge rather than
-//  dangling in a void — which always reads correctly from any angle.
-//
-//  buildRescue(curve, tR) → { group, anchorOut, update(prog) }:
-//    • group      — the rocky bluff, rubble, handline + warning cairn, and faller
-//    • anchorOut  — outward (toward-the-edge) heading, so the leader can face it
-//    • update(p)  — p 0→1 hauls the faller from over-the-edge up onto the ledge
+//  buildPassage(curve, tR) → { group }: the rocky bluff, rubble, rope handline
+//  and a warning cairn. It's static scenery — no animation of its own.
 // ============================================================================
 
 import * as THREE from "three";
-import { clamp01, smoothstep } from "./math.js";
+import { clamp01 } from "./math.js";
 import { terrainHeight } from "./heightfield.js";
-import { buildHiker } from "./characters.js";
 
-const SURFACE = 0.14;
 const mat = (c, r = 1) => new THREE.MeshStandardMaterial({ color: c, flatShading: true, roughness: r });
 
-export function buildRescue(curve, tR = 0.77) {
+export function buildPassage(curve, tR = 0.77) {
   const group = new THREE.Group();
   const up = new THREE.Vector3(0, 1, 0);
 
-  const P = curve.getPointAt(tR);
-  const out = new THREE.Vector3(P.x, 0, P.z).normalize(); // outward = toward the steep edge
-
-  // ---- Rocky bluff edge + rubble tumbling down the steep side ----
+  const stretch = 0.05;
   const rockDark = mat("#4a4d51");
   const rockLite = mat("#5c5f63");
-  const stretch = 0.05;
-  // A rim of big rocks right at the edge (a broken lip you'd inch along).
+
+  // A rim of big rocks right at the edge (a broken lip you inch along).
   for (let i = 0; i <= 9; i++) {
     const tt = clamp01(tR - stretch + 2 * stretch * (i / 9));
     const p = curve.getPointAt(tt);
@@ -62,7 +51,7 @@ export function buildRescue(curve, tR = 0.77) {
     group.add(rock);
   }
 
-  // ---- Rope handline on posts along the ledge (the "fine passage") ----
+  // ---- Rope handline on posts along the ledge ----
   const postMat = mat("#4a3220"), ropeMat = mat("#2a241c");
   const rope = (p0, p1) => {
     const d = new THREE.Vector3().subVectors(p1, p0);
@@ -88,6 +77,7 @@ export function buildRescue(curve, tR = 0.77) {
     mid.y -= 0.12;
     group.add(rope(railPts[i], mid), rope(mid, railPts[i + 1]));
   }
+
   // A warning cairn at the near end of the ledge.
   const cp = curve.getPointAt(clamp01(tR - stretch));
   const co = new THREE.Vector3(cp.x, 0, cp.z).normalize();
@@ -99,26 +89,5 @@ export function buildRescue(curve, tR = 0.77) {
     group.add(stone);
   }
 
-  // ---- The faller (scrambling up the steep edge, then hauled onto the ledge) ----
-  const faller = buildHiker({ jacket: "#e0a24c", pack: "#6f5c3a", pants: "#33384a", hat: "beanie", hatColor: "#b5482f" });
-  faller.group.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  group.add(faller.group);
-  const faceYaw = Math.atan2(-out.x, -out.z); // face back up the slope, toward the leader
-
-  function update(prog) {
-    const rise = smoothstep(0, 1, clamp01(prog));
-    const d = 4.6 + (0.5 - 4.6) * rise;              // hauled up-slope onto the ledge
-    const fx = P.x + out.x * d, fz = P.z + out.z * d;
-    const groundY = terrainHeight(fx, fz);
-    faller.group.position.set(fx, groundY + SURFACE, fz);
-    faller.group.rotation.set((1 - rise) * 0.6, faceYaw, 0); // lean into the slope while climbing
-    const reachUp = (1 - rise) * 1.4;                // arms up, grabbing for help
-    faller.armL.rotation.x = -reachUp;
-    faller.armR.rotation.x = -reachUp;
-    faller.legL.rotation.x = (1 - rise) * 0.7;       // legs scrabbling for footing
-    faller.legR.rotation.x = (1 - rise) * 0.35;
-  }
-  update(0);
-
-  return { group, anchorOut: out, update };
+  return { group };
 }

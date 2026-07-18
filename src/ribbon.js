@@ -16,9 +16,13 @@ const _perp = new THREE.Vector3();
  * @param {number} halfWidth        Half the ribbon width.
  * @param {number} yOffset          Lift above the ground (avoids z-fighting).
  * @param {number} uvTiling         V-coordinate repeats per world unit (for flow).
+ * @param {boolean} flatWidth       If true, hold each cross-section flat at the
+ *   highest ground under its width (+ yOffset) instead of draping each edge to
+ *   its own height. Used for water so the surface always sits *above* the land
+ *   and no terrain patches poke through it.
  * @returns {THREE.BufferGeometry}
  */
-export function drapedRibbonGeometry(points, halfWidth, yOffset = 0.12, uvTiling = 0.15) {
+export function drapedRibbonGeometry(points, halfWidth, yOffset = 0.12, uvTiling = 0.15, flatWidth = false) {
   const n = points.length;
   const positions = new Float32Array(n * 2 * 3);
   const uvs = new Float32Array(n * 2 * 2);
@@ -36,11 +40,25 @@ export function drapedRibbonGeometry(points, halfWidth, yOffset = 0.12, uvTiling
     const c = points[i];
     if (i > 0) along += Math.hypot(c.x - points[i - 1].x, c.z - points[i - 1].z);
 
+    // Water mode: sample the ground across the width and float the whole
+    // cross-section above the highest point, so land never shows through.
+    let coverY = 0;
+    if (flatWidth) {
+      let maxT = -Infinity;
+      for (let s = -1; s <= 1.0001; s += 0.5) {
+        const sx = c.x + _perp.x * s * halfWidth;
+        const sz = c.z + _perp.z * s * halfWidth;
+        const th = terrainHeight(sx, sz);
+        if (th > maxT) maxT = th;
+      }
+      coverY = maxT + yOffset;
+    }
+
     for (let s = 0; s < 2; s++) {
       const side = s === 0 ? -1 : 1;
       const vx = c.x + _perp.x * side * halfWidth;
       const vz = c.z + _perp.z * side * halfWidth;
-      const vy = terrainHeight(vx, vz) + yOffset;
+      const vy = flatWidth ? coverY : terrainHeight(vx, vz) + yOffset;
       const vi = (i * 2 + s) * 3;
       positions[vi] = vx;
       positions[vi + 1] = vy;
