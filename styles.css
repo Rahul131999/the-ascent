@@ -84,46 +84,85 @@ body.no-webgl #scene { display: none; }
 }
 
 /* ==========================================================================
-   Intro  —  the trailhead framed like a photograph, then it rushes into the
-   camera and dissolves into the live trail
+   Intro  —  the trailhead seen through a DSLR / video-cam viewfinder, then a
+   movie-style push-in (driven by the 3D camera) reveals the live trail. The
+   overlay simply fades and the cine bars open when the push-in finishes.
    ========================================================================== */
-.intro { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
-.intro__photo {
-  position: absolute;
-  left: 50%; top: 47%;
-  width: min(64vw, 880px);
-  height: min(58vh, 600px);
-  transform: translate(-50%, -50%) scale(1);
-  background: transparent;
-  border: 14px solid #f5f1e6;
-  border-bottom-width: 66px;
-  border-radius: 3px;
-  /* the huge spread darkens everything outside the photo (the matte); the
-     second shadow is the drop shadow of the print */
-  box-shadow: 0 0 0 100vmax rgba(6, 8, 16, 0.92), 0 26px 70px rgba(0, 0, 0, 0.6);
-  opacity: 1;
-  transition: transform 1.2s cubic-bezier(.55, .03, .3, 1), opacity 1.15s ease, box-shadow 1.2s ease;
+.vf {
+  position: fixed; inset: 0; z-index: 90; pointer-events: none;
+  color: rgba(255, 255, 255, 0.9);
+  font: 500 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.1em;
+  transition: opacity 0.8s ease;
 }
-.intro__cap {
-  position: absolute;
-  left: 0; right: 0; bottom: -48px;
-  text-align: center;
-  color: #33312c;
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: clamp(14px, 2.4vw, 20px);
-  letter-spacing: 0.01em;
+.vf.is-done { opacity: 0; }
+
+/* Cinematic letterbox bars that open as the shot resolves */
+.vf__bar {
+  position: absolute; left: 0; right: 0; height: 8vh; background: #05070c;
+  transition: transform 0.9s cubic-bezier(.6, .02, .2, 1);
 }
-.intro__flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
-.intro.is-flash .intro__flash { animation: introFlash 0.5s ease-out both; }
-@keyframes introFlash { from { opacity: 0.85; } to { opacity: 0; } }
-/* the picture rushes toward the viewer and dissolves, the matte clearing with it */
-.intro.is-reveal .intro__photo {
-  transform: translate(-50%, -50%) scale(2.7);
-  opacity: 0;
-  box-shadow: 0 0 0 0 rgba(6, 8, 16, 0), 0 0 0 rgba(0, 0, 0, 0);
+.vf__bar--top { top: 0; }
+.vf__bar--bottom { bottom: 0; }
+.vf.is-done .vf__bar--top { transform: translateY(-100%); }
+.vf.is-done .vf__bar--bottom { transform: translateY(100%); }
+
+/* Soft viewfinder vignette (looking through glass) */
+.vf::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  box-shadow: inset 0 0 170px 34px rgba(0, 0, 0, 0.45);
 }
-@media (prefers-reduced-motion: reduce) { .intro { display: none; } }
+
+/* Rule-of-thirds grid */
+.vf__grid {
+  position: absolute; inset: 9vh 5vw; opacity: 0.25;
+  background:
+    linear-gradient(to right, transparent calc(33.3% - 1px), rgba(255,255,255,.7) calc(33.3% - 1px) 33.3%, transparent 33.3%),
+    linear-gradient(to right, transparent calc(66.6% - 1px), rgba(255,255,255,.7) calc(66.6% - 1px) 66.6%, transparent 66.6%),
+    linear-gradient(to bottom, transparent calc(33.3% - 1px), rgba(255,255,255,.7) calc(33.3% - 1px) 33.3%, transparent 33.3%),
+    linear-gradient(to bottom, transparent calc(66.6% - 1px), rgba(255,255,255,.7) calc(66.6% - 1px) 66.6%, transparent 66.6%);
+}
+
+/* Corner framing brackets */
+.vf__frame { position: absolute; inset: 10vh 6vw; }
+.vf__c { position: absolute; width: 32px; height: 32px; border: 2px solid rgba(255,255,255,.85); }
+.vf__c--tl { top: 0; left: 0; border-right: none; border-bottom: none; }
+.vf__c--tr { top: 0; right: 0; border-left: none; border-bottom: none; }
+.vf__c--bl { bottom: 0; left: 0; border-right: none; border-top: none; }
+.vf__c--br { bottom: 0; right: 0; border-left: none; border-top: none; }
+
+/* Centre auto-focus box + crosshair */
+.vf__af {
+  position: absolute; left: 50%; top: 50%; width: 118px; height: 84px;
+  transform: translate(-50%, -50%);
+  border: 1.5px solid rgba(122, 255, 150, 0.85);
+}
+.vf__af::before, .vf__af::after {
+  content: ""; position: absolute; left: 50%; top: 50%; background: rgba(122,255,150,.85);
+}
+.vf__af::before { width: 14px; height: 1.5px; transform: translate(-50%, -50%); }
+.vf__af::after { width: 1.5px; height: 14px; transform: translate(-50%, -50%); }
+
+/* REC indicator + readouts */
+.vf__rec { position: absolute; top: calc(10vh + 16px); left: calc(6vw + 18px); display: flex; align-items: center; gap: 9px; color: #fff; }
+.vf__dot { width: 11px; height: 11px; border-radius: 50%; background: #ff3b30; box-shadow: 0 0 8px rgba(255,59,48,.8); animation: recBlink 1s steps(1, end) infinite; }
+@keyframes recBlink { 50% { opacity: 0.12; } }
+.vf__tc { color: rgba(255,255,255,.75); }
+.vf__info { position: absolute; top: calc(10vh + 16px); color: rgba(255,255,255,.8); }
+.vf__info--right { right: calc(6vw + 18px); }
+.vf__exif { position: absolute; bottom: calc(10vh + 16px); left: 50%; transform: translateX(-50%); color: rgba(255,255,255,.8); }
+.vf__zoom { position: absolute; bottom: calc(10vh + 16px); right: calc(6vw + 18px); color: rgba(255,255,255,.8); }
+
+@media (prefers-reduced-motion: reduce) { .vf { display: none; } }
+
+/* Hold the page UI back while the viewfinder intro plays, then let it fade in
+   once the push-in resolves (so you're purely "looking through the camera").
+   `!important` beats the later `body.is-ready …` reveal rules regardless of order. */
+.trail, .trailmap { transition: opacity 0.8s ease; }
+body.intro-playing .hud,
+body.intro-playing .trailmap,
+body.intro-playing .scroll-hint,
+body.intro-playing .trail { opacity: 0 !important; pointer-events: none; }
 
 /* ==========================================================================
    HUD  —  brand + altitude gauge

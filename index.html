@@ -34,11 +34,21 @@
   <!-- The 3D scene renders here, fixed behind everything -->
   <canvas id="scene" aria-hidden="true"></canvas>
 
-  <!-- Intro: the trailhead framed like a fresh photograph — a shutter flash,
-       then the picture rushes into the camera and dissolves into the live trail -->
-  <div id="intro" class="intro" aria-hidden="true">
-    <div class="intro__photo"><span class="intro__cap">The Ascent · first light</span></div>
-    <div class="intro__flash"></div>
+  <!-- Intro: the trailhead seen through a DSLR/video-cam viewfinder (REC, focus
+       box, thirds grid, cine bars), then a movie-style push-in reveals the trail -->
+  <div id="intro" class="vf" aria-hidden="true">
+    <div class="vf__bar vf__bar--top"></div>
+    <div class="vf__bar vf__bar--bottom"></div>
+    <div class="vf__grid"></div>
+    <div class="vf__frame">
+      <span class="vf__c vf__c--tl"></span><span class="vf__c vf__c--tr"></span>
+      <span class="vf__c vf__c--bl"></span><span class="vf__c vf__c--br"></span>
+    </div>
+    <div class="vf__af"></div>
+    <div class="vf__rec"><span class="vf__dot"></span>REC<span class="vf__tc" id="vfTc">00:00:00</span></div>
+    <div class="vf__info vf__info--right">4K · 24fps</div>
+    <div class="vf__exif">F2.8 · 1/50 · ISO 400</div>
+    <div class="vf__zoom">24mm</div>
   </div>
 
   <!-- Heads-up display: altitude gauge + trail map -->

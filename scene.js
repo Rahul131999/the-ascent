@@ -21,7 +21,7 @@
 // ============================================================================
 
 import * as THREE from "three";
-import { clamp01, smoothstep } from "./src/math.js";
+import { clamp01, smoothstep, easeInOut } from "./src/math.js";
 import { terrainHeight } from "./src/heightfield.js";
 import { createSky } from "./src/sky.js";
 import { buildTerrain } from "./src/terrain.js";
@@ -262,6 +262,41 @@ export function createScene(canvas, opts = {}) {
   let running = false, raf = 0;
   let composer = null, bloomPass = null;
 
+  // Cinematic opening push-in: the camera starts wide (a filmy establishing
+  // shot, wide lens) and dollies in to the normal framing over a couple of
+  // seconds while a viewfinder overlay is shown.
+  const INTRO_DUR = 3.0;                    // seconds (wall-clock, framerate-independent)
+  let introActive = false, introStart = 0;
+  let onIntroProgress = null, onIntroEnd = null;
+  const _ivec = new THREE.Vector3();
+
+  function playIntro(onProgress, onEnd) {
+    onIntroProgress = onProgress || null;
+    onIntroEnd = onEnd || null;
+    if (reduced) { introActive = false; if (onIntroEnd) { const cb = onIntroEnd; onIntroEnd = null; cb(); } return; }
+    introActive = true;
+    introStart = performance.now();
+  }
+  function endIntro() {
+    if (!introActive) return;
+    introActive = false;
+    camera.fov = 55;
+    camera.updateProjectionMatrix();
+    const cb = onIntroEnd; onIntroEnd = null;
+    if (cb) cb();
+  }
+  /** Blend the just-computed follow camera toward a wide establishing shot by
+   *  `e` (1 = fully wide at the start → 0 = normal framing). Re-aims at `_look`. */
+  function applyIntroCamera(e) {
+    _ivec.subVectors(camera.position, _look);
+    if (_ivec.lengthSq() > 1e-6) _ivec.normalize();
+    camera.position.addScaledVector(_ivec, e * 18);
+    camera.position.y += e * 8;
+    camera.fov = 55 + e * 26;              // wide lens → normal (a lens zoom-in)
+    camera.updateProjectionMatrix();
+    camera.lookAt(_look);
+  }
+
   // Load bloom lazily; render plainly until (and unless) it's ready.
   if (!reduced) {
     setupBloom(renderer, scene, camera).then((fx) => {
@@ -289,6 +324,12 @@ export function createScene(canvas, opts = {}) {
     walkPhase += reduced ? 0 : Math.min(move * 240, 0.4);
 
     placeRig(currentT, walkPhase);
+    if (introActive) {
+      const k = clamp01((performance.now() - introStart) / (INTRO_DUR * 1000));
+      applyIntroCamera(1 - easeInOut(k));   // wide → normal
+      if (onIntroProgress) onIntroProgress(k);
+      if (k >= 1) endIntro();
+    }
     applyLook(currentT);
 
     if (!reduced) {
@@ -307,7 +348,10 @@ export function createScene(canvas, opts = {}) {
   // ------------------------------------------------------------------------
   //  Public API
   // ------------------------------------------------------------------------
-  function setProgress(t) { targetT = clamp01(t); }
+  function setProgress(t) {
+    targetT = clamp01(t);
+    if (introActive && targetT > 0.01) endIntro(); // scrolling cuts the intro
+  }
 
   function start() {
     if (running) return;
@@ -335,7 +379,7 @@ export function createScene(canvas, opts = {}) {
 
   document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
 
-  return { setProgress, start, stop, onResize };
+  return { setProgress, start, stop, onResize, playIntro };
 }
 
 /** Feature-detect WebGL before importing the (heavier) 3D pipeline. */

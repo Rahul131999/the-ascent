@@ -85,8 +85,9 @@ obstacles and the team never clips through anything.
 
 ## Notes
 
-- **Look & feel** — a **photo-frame intro** (the trailhead opens framed like a
-  print, then rushes into the camera), filmic (ACES) tone mapping, crisp sun
+- **Look & feel** — a **viewfinder intro** (the trailhead opens through a DSLR /
+  video-cam HUD — REC, focus box, thirds grid, cine bars — then a movie-style
+  camera push-in reveals the live trail), filmic (ACES) tone mapping, crisp sun
   shadows, bloom, a three-band sky with a sun halo, slope-based terrain (grass /
   rock / snow), a pine tree-line, meadow flowers, scattered boulders, rivers
   with source tarns and a plank footbridge, a cascade waterfall, gliding birds,

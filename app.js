@@ -250,29 +250,38 @@ function finishLoading() {
   });
 }
 
-// The trailhead opens framed like a photograph: a shutter flash, a beat, then
-// the picture rushes into the camera and dissolves into the live trail. Skips
-// on the first scroll/tap, and is disabled for reduced-motion / no-WebGL.
+// The trailhead opens as if seen through a DSLR / video-cam viewfinder (REC,
+// focus box, thirds grid, cine bars); the 3D camera then pushes in like a movie
+// shot, and the overlay fades + the bars open once it settles. Skips on the
+// first scroll/tap; disabled for reduced-motion / no-WebGL.
 function playIntro() {
   const intro = document.getElementById("intro");
   if (!intro) return;
-  if (reducedMotion || document.body.classList.contains("no-webgl")) {
+  if (reducedMotion || !scene || document.body.classList.contains("no-webgl")) {
     intro.remove();
     return;
   }
-  intro.classList.add("is-flash");
+  document.body.classList.add("intro-playing"); // hold the page UI back until the reveal
+
+  // Running REC timecode (mm:ss:ff at ~24fps) for the viewfinder.
+  const tc = document.getElementById("vfTc");
+  let f = 0;
+  const ticker = setInterval(() => {
+    f++;
+    const ss = Math.floor(f / 24), ff = f % 24;
+    if (tc) tc.textContent = `00:${String(ss).padStart(2, "0")}:${String(ff).padStart(2, "0")}`;
+  }, 42);
+
   let done = false;
-  const reveal = () => {
+  const finish = () => {
     if (done) return;
     done = true;
-    clearTimeout(holdTimer);
-    intro.classList.add("is-reveal");
-    setTimeout(() => intro.remove(), 1300);
+    clearInterval(ticker);
+    document.body.classList.remove("intro-playing"); // fade the page UI in
+    intro.classList.add("is-done");        // fade viewfinder + open the cine bars
+    setTimeout(() => intro.remove(), 1000);
   };
-  const holdTimer = setTimeout(reveal, 2000);
-  ["wheel", "touchstart", "keydown", "pointerdown"].forEach((ev) =>
-    window.addEventListener(ev, reveal, { once: true, passive: true })
-  );
+  scene.playIntro(null, finish);           // finish() fires when the push-in ends (or on scroll-skip)
 }
 
 // ---------------------------------------------------------------------------
