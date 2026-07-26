@@ -1,7 +1,7 @@
 // ============================================================================
 //  palette.js — the time-of-day colour arc for the climb, and a sampler that
 //  smoothly interpolates between the keyframes as scroll progress advances.
-//  Progress 0 = sunrise at the trailhead → 1 = dusk at the summit.
+//  Progress 0 = sunrise at the trailhead → 1 = a starry night at the summit.
 // ============================================================================
 
 import * as THREE from "three";
@@ -15,8 +15,9 @@ export const STOPS = [
   { t: 0.00, top: "#15254f", bot: "#ff9152", sun: "#ffdca0", light: "#ffd6ac", amb: "#455680", star: 0.30 }, // sunrise
   { t: 0.14, top: "#2f4f8f", bot: "#ffc794", sun: "#fff0d8", light: "#fff0dc", amb: "#7a89ab", star: 0.05 }, // early morning
   { t: 0.40, top: "#1c54ad", bot: "#7fbfe8", sun: "#fff6e6", light: "#fff4df", amb: "#9fb6d6", star: 0.00 }, // clear day
-  { t: 0.72, top: "#365291", bot: "#ffc582", sun: "#ffb86b", light: "#ffd3a1", amb: "#7e88b0", star: 0.16 }, // golden hour
-  { t: 1.00, top: "#0e1430", bot: "#b0688f", sun: "#ff7a59", light: "#ffb08a", amb: "#41507e", star: 1.00 }, // dusk summit
+  { t: 0.68, top: "#365291", bot: "#ffc582", sun: "#ffb86b", light: "#ffd3a1", amb: "#7e88b0", star: 0.14 }, // golden hour
+  { t: 0.85, top: "#1b2450", bot: "#c96b74", sun: "#ff7a52", light: "#ffa27a", amb: "#3a4570", star: 0.55 }, // dusk
+  { t: 1.00, top: "#05070f", bot: "#0e1734", sun: "#222c48", light: "#6274b4", amb: "#141f42", star: 1.00 }, // starry night summit
 ];
 
 const _a = new THREE.Color();

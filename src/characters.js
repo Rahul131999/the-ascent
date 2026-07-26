@@ -196,9 +196,14 @@ export function buildMug(color = "#efe9df") {
   return mug;
 }
 
-/** A person sitting with knees up, cupping a warm mug, facing +z (the fire). */
+/**
+ * A person sitting with knees up, facing +z (the fire). By default they cup a
+ * steaming mug; with `opts.cig` they instead raise a hand and smoke a cigarette
+ * (glowing ember + a thin wisp of smoke). `opts.hat` picks 'beanie' or 'brim'.
+ * Any live smoke/steam puffs are exposed on `group.userData.steamPuffs`.
+ */
 export function buildSeatedPerson(opts = {}) {
-  const o = { jacket: "#e8503f", pants: "#2f3a4a", hatColor: "#7a5a34", mug: "#efe9df", ...opts };
+  const o = { jacket: "#e8503f", pants: "#2f3a4a", hatColor: "#7a5a34", mug: "#efe9df", hat: "beanie", cig: false, ...opts };
   const g = new THREE.Group();
   const jacket = mat(o.jacket, 0.9);
   const pants = mat(o.pants);
@@ -208,9 +213,20 @@ export function buildSeatedPerson(opts = {}) {
   torso.rotation.x = -0.1;
   const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.27, 0), mat("#e8b98f"));
   head.position.set(0, 1.32, 0.04);
-  const beanie = new THREE.Mesh(new THREE.SphereGeometry(0.29, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat(o.hatColor));
-  beanie.position.set(0, 1.37, 0.04);
-  g.add(torso, head, beanie);
+  g.add(torso, head);
+
+  if (o.hat === "brim") {
+    const hatMat = mat(o.hatColor);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.05, 12), hatMat);
+    brim.position.set(0, 1.48, 0.04);
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.23, 0.22, 10), hatMat);
+    crown.position.set(0, 1.6, 0.04);
+    g.add(brim, crown);
+  } else {
+    const beanie = new THREE.Mesh(new THREE.SphereGeometry(0.29, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat(o.hatColor));
+    beanie.position.set(0, 1.37, 0.04);
+    g.add(beanie);
+  }
 
   [-0.16, 0.16].forEach((x) => {
     const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.2, 0.62), pants);
@@ -219,19 +235,44 @@ export function buildSeatedPerson(opts = {}) {
     shin.position.set(x, 0.28, 0.6);
     g.add(thigh, shin);
   });
-  [-0.24, 0.24].forEach((x) => {
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.17), jacket);
-    arm.position.set(x, 0.72, 0.36);
-    arm.rotation.x = 0.98;
-    arm.rotation.z = x > 0 ? -0.12 : 0.12;   // draw the hands inward to cup the mug
-    g.add(arm);
-  });
 
-  // The mug, cupped in both hands at chest height (steam exposed for the loop).
-  const mug = buildMug(o.mug);
-  mug.position.set(0, 0.64, 0.55);
-  g.add(mug);
-  g.userData.steamPuffs = mug.userData.steamPuffs;
+  if (o.cig) {
+    // Right hand raised to the mouth with a cigarette; left rests on the knee.
+    const armR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.17), jacket);
+    armR.position.set(0.16, 0.82, 0.24);
+    armR.rotation.set(-2.15, 0, 0.4);
+    const armL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.17), jacket);
+    armL.position.set(-0.24, 0.72, 0.36);
+    armL.rotation.set(0.98, 0, 0.12);
+    g.add(armR, armL);
+
+    const cig = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.17, 5), mat("#ece7dc", 0.6));
+    cig.position.set(0.11, 1.24, 0.2);
+    cig.rotation.set(1.15, 0, -0.5);
+    const ember = new THREE.Mesh(
+      new THREE.SphereGeometry(0.022, 6, 5),
+      new THREE.MeshStandardMaterial({ color: "#ff6a2a", emissive: "#ff5412", emissiveIntensity: 2.4, flatShading: true, fog: false })
+    );
+    ember.position.set(0.17, 1.28, 0.28);
+    g.add(cig, ember);
+
+    const smoke = buildSteam({ count: 5, spread: 0.05, rise: 0.8, size: 0.13, color: 0xd0d1d0, opacity: 0.2, wind: 0.18 });
+    smoke.group.position.set(0.17, 1.3, 0.28);
+    g.add(smoke.group);
+    g.userData.steamPuffs = smoke.puffs;
+  } else {
+    [-0.24, 0.24].forEach((x) => {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.17), jacket);
+      arm.position.set(x, 0.72, 0.36);
+      arm.rotation.x = 0.98;
+      arm.rotation.z = x > 0 ? -0.12 : 0.12;   // draw the hands inward to cup the mug
+      g.add(arm);
+    });
+    const mug = buildMug(o.mug);
+    mug.position.set(0, 0.64, 0.55);
+    g.add(mug);
+    g.userData.steamPuffs = mug.userData.steamPuffs;
+  }
 
   return g;
 }

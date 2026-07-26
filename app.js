@@ -246,8 +246,33 @@ function finishLoading() {
   requestAnimationFrame(() => {
     loader.classList.add("is-gone");
     document.body.classList.add("is-ready");
-    setTimeout(() => loader.remove(), 700);
+    setTimeout(() => { loader.remove(); playIntro(); }, 700);
   });
+}
+
+// The trailhead opens framed like a photograph: a shutter flash, a beat, then
+// the picture rushes into the camera and dissolves into the live trail. Skips
+// on the first scroll/tap, and is disabled for reduced-motion / no-WebGL.
+function playIntro() {
+  const intro = document.getElementById("intro");
+  if (!intro) return;
+  if (reducedMotion || document.body.classList.contains("no-webgl")) {
+    intro.remove();
+    return;
+  }
+  intro.classList.add("is-flash");
+  let done = false;
+  const reveal = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(holdTimer);
+    intro.classList.add("is-reveal");
+    setTimeout(() => intro.remove(), 1300);
+  };
+  const holdTimer = setTimeout(reveal, 2000);
+  ["wheel", "touchstart", "keydown", "pointerdown"].forEach((ev) =>
+    window.addEventListener(ev, reveal, { once: true, passive: true })
+  );
 }
 
 // ---------------------------------------------------------------------------

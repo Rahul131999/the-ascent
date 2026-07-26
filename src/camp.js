@@ -142,6 +142,22 @@ export function buildCamp(center) {
     if (person.userData.steamPuffs) steamSets.push(person.userData.steamPuffs);
   });
 
+  // The leader, resting across the fire facing the camera — smoking at last.
+  const leaderA = (200 * Math.PI) / 180;
+  const lpx = Math.sin(leaderA) * R, lpz = Math.cos(leaderA) * R;
+  const lseat = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 1.1, 6), wood);
+  lseat.position.set(lpx, 0.2, lpz);
+  lseat.rotation.z = Math.PI / 2;
+  lseat.rotation.y = leaderA;
+  lseat.castShadow = true; lseat.receiveShadow = true;
+  group.add(lseat);
+  const leader = buildSeatedPerson({ jacket: "#e8503f", pants: "#2f3a4a", hatColor: "#7a5a34", hat: "brim", cig: true });
+  leader.position.set(lpx, 0.22, lpz);
+  leader.rotation.y = leaderA + Math.PI; // face the fire (and the camera)
+  leader.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  group.add(leader);
+  if (leader.userData.steamPuffs) steamSets.push(leader.userData.steamPuffs);
+
   // The dog, sitting in the open on the camera side of the fire.
   const dog = buildDog();
   dog.group.position.set(2.6, 0, 3.8);

@@ -85,13 +85,15 @@ obstacles and the team never clips through anything.
 
 ## Notes
 
-- **Look & feel** — filmic (ACES) tone mapping, crisp sun shadows, bloom, a
-  three-band sky with a sun halo, slope-based terrain (grass / rock / snow), a
-  pine tree-line, meadow flowers, scattered boulders, rivers with source tarns
-  and a plank footbridge, a cascade waterfall, gliding birds, a drifting sea of
-  clouds, a team of climbers with a dog, a **cliff-side rope passage** near the
-  top, a **summit camp** (cooking pot, campfire smoke, steaming mugs), and a
-  sunrise → day → golden hour → dusk arc.
+- **Look & feel** — a **photo-frame intro** (the trailhead opens framed like a
+  print, then rushes into the camera), filmic (ACES) tone mapping, crisp sun
+  shadows, bloom, a three-band sky with a sun halo, slope-based terrain (grass /
+  rock / snow), a pine tree-line, meadow flowers, scattered boulders, rivers
+  with source tarns and a plank footbridge, a cascade waterfall, gliding birds,
+  a drifting sea of clouds, a team of climbers with a dog, a **cliff-side rope
+  passage** near the top, a **starry-night summit camp** (cooking pot, campfire
+  smoke, steaming mugs, the leader smoking by the fire, a rising moon), and a
+  sunrise → day → golden hour → dusk → night arc.
 - **Performance** — low-poly geometry, `InstancedMesh` for the forest/rocks,
   capped pixel ratio, render pauses when the tab is hidden. Under
   `prefers-reduced-motion` the walk cycle and bloom are disabled to stay light.

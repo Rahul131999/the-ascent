@@ -6,6 +6,7 @@
 // ============================================================================
 
 import * as THREE from "three";
+import { smoothstep } from "./math.js";
 import { sampleStops, STOPS } from "./palette.js";
 import { makeGlowTexture } from "./textures.js";
 
@@ -100,6 +101,22 @@ export function createSky(scene) {
   );
   scene.add(glow);
 
+  // ---- Moon: fades in for the starry summit at the top of the climb --------
+  const moon = new THREE.Mesh(
+    new THREE.CircleGeometry(13, 40),
+    new THREE.MeshBasicMaterial({ color: 0xe8edfb, fog: false, transparent: true, opacity: 0 })
+  );
+  scene.add(moon);
+  const moonGlow = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: makeGlowTexture(), color: 0xccd6f2, transparent: true, opacity: 0,
+      depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+    })
+  );
+  moonGlow.scale.set(78, 78, 1);
+  scene.add(moonGlow);
+  const _moonPos = new THREE.Vector3(-210, 250, -230);
+
   const _sunPos = new THREE.Vector3();
 
   function update(t, camera) {
@@ -136,6 +153,18 @@ export function createSky(scene) {
     const gs = 150 * (1 + horizon * 0.7);
     glow.scale.set(gs, gs, 1);
     disc.scale.setScalar(1 + horizon * 0.45);
+
+    // Night at the summit: the sun sets away, its disc fades out, the light
+    // cools to a dim moonlight, and the moon rises.
+    const night = smoothstep(0.9, 1.0, t);
+    sun.intensity = 2.4 * (1 - 0.82 * night);
+    disc.material.opacity = 1 - night;
+    glow.material.opacity = 0.6 * (1 - night);
+    moon.position.copy(_moonPos);
+    if (camera) moon.lookAt(camera.position);
+    moon.material.opacity = night;
+    moonGlow.position.copy(_moonPos);
+    moonGlow.material.opacity = night * 0.5;
 
     return s;
   }

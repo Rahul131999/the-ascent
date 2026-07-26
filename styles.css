@@ -84,6 +84,48 @@ body.no-webgl #scene { display: none; }
 }
 
 /* ==========================================================================
+   Intro  —  the trailhead framed like a photograph, then it rushes into the
+   camera and dissolves into the live trail
+   ========================================================================== */
+.intro { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+.intro__photo {
+  position: absolute;
+  left: 50%; top: 47%;
+  width: min(64vw, 880px);
+  height: min(58vh, 600px);
+  transform: translate(-50%, -50%) scale(1);
+  background: transparent;
+  border: 14px solid #f5f1e6;
+  border-bottom-width: 66px;
+  border-radius: 3px;
+  /* the huge spread darkens everything outside the photo (the matte); the
+     second shadow is the drop shadow of the print */
+  box-shadow: 0 0 0 100vmax rgba(6, 8, 16, 0.92), 0 26px 70px rgba(0, 0, 0, 0.6);
+  opacity: 1;
+  transition: transform 1.2s cubic-bezier(.55, .03, .3, 1), opacity 1.15s ease, box-shadow 1.2s ease;
+}
+.intro__cap {
+  position: absolute;
+  left: 0; right: 0; bottom: -48px;
+  text-align: center;
+  color: #33312c;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(14px, 2.4vw, 20px);
+  letter-spacing: 0.01em;
+}
+.intro__flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+.intro.is-flash .intro__flash { animation: introFlash 0.5s ease-out both; }
+@keyframes introFlash { from { opacity: 0.85; } to { opacity: 0; } }
+/* the picture rushes toward the viewer and dissolves, the matte clearing with it */
+.intro.is-reveal .intro__photo {
+  transform: translate(-50%, -50%) scale(2.7);
+  opacity: 0;
+  box-shadow: 0 0 0 0 rgba(6, 8, 16, 0), 0 0 0 rgba(0, 0, 0, 0);
+}
+@media (prefers-reduced-motion: reduce) { .intro { display: none; } }
+
+/* ==========================================================================
    HUD  —  brand + altitude gauge
    ========================================================================== */
 .hud {
