@@ -198,12 +198,13 @@ export function buildMug(color = "#efe9df") {
 
 /**
  * A person sitting with knees up, facing +z (the fire). By default they cup a
- * steaming mug; with `opts.cig` they instead raise a hand and smoke a cigarette
- * (glowing ember + a thin wisp of smoke). `opts.hat` picks 'beanie' or 'brim'.
- * Any live smoke/steam puffs are exposed on `group.userData.steamPuffs`.
+ * steaming mug; with `opts.pipe` they instead raise a hand and draw on a briar
+ * tobacco pipe (a wooden bowl with a smouldering ember + a wisp of smoke).
+ * `opts.hat` picks 'beanie' or 'brim'. Any live smoke/steam puffs are exposed
+ * on `group.userData.steamPuffs`.
  */
 export function buildSeatedPerson(opts = {}) {
-  const o = { jacket: "#e8503f", pants: "#2f3a4a", hatColor: "#7a5a34", mug: "#efe9df", hat: "beanie", cig: false, ...opts };
+  const o = { jacket: "#e8503f", pants: "#2f3a4a", hatColor: "#7a5a34", mug: "#efe9df", hat: "beanie", pipe: false, ...opts };
   const g = new THREE.Group();
   const jacket = mat(o.jacket, 0.9);
   const pants = mat(o.pants);
@@ -236,28 +237,37 @@ export function buildSeatedPerson(opts = {}) {
     g.add(thigh, shin);
   });
 
-  if (o.cig) {
-    // Right hand raised to the mouth with a cigarette; left rests on the knee.
+  if (o.pipe) {
+    // Right hand raised to the mouth holding a briar pipe; left rests on a knee.
     const armR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.17), jacket);
-    armR.position.set(0.16, 0.82, 0.24);
-    armR.rotation.set(-2.15, 0, 0.4);
+    armR.position.set(0.18, 0.82, 0.26);
+    armR.rotation.set(-1.95, 0, 0.35);
     const armL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.17), jacket);
     armL.position.set(-0.24, 0.72, 0.36);
     armL.rotation.set(0.98, 0, 0.12);
     g.add(armR, armL);
 
-    const cig = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.17, 5), mat("#ece7dc", 0.6));
-    cig.position.set(0.11, 1.24, 0.2);
-    cig.rotation.set(1.15, 0, -0.5);
-    const ember = new THREE.Mesh(
-      new THREE.SphereGeometry(0.022, 6, 5),
-      new THREE.MeshStandardMaterial({ color: "#ff6a2a", emissive: "#ff5412", emissiveIntensity: 2.4, flatShading: true, fog: false })
-    );
-    ember.position.set(0.17, 1.28, 0.28);
-    g.add(cig, ember);
+    // A briar pipe: a slim stem from the lips angling down-forward to a small
+    // wooden bowl, whose smouldering tobacco glows and trails smoke.
+    const briar = mat("#5a3720", 0.5);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.017, 0.28, 6), briar);
+    stem.position.set(0.12, 1.18, 0.35);
+    stem.rotation.set(1.12, 0, -0.32);
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.042, 0.13, 9), briar);
+    bowl.position.set(0.14, 1.12, 0.49);
+    bowl.rotation.set(0.16, 0, -0.1);
+    g.add(stem, bowl);
 
-    const smoke = buildSteam({ count: 5, spread: 0.05, rise: 0.8, size: 0.13, color: 0xd0d1d0, opacity: 0.2, wind: 0.18 });
-    smoke.group.position.set(0.17, 1.3, 0.28);
+    const ember = new THREE.Mesh(
+      new THREE.CircleGeometry(0.05, 9),
+      new THREE.MeshStandardMaterial({ color: "#ff6a2a", emissive: "#ff4d0f", emissiveIntensity: 2.2, flatShading: true, fog: false, side: THREE.DoubleSide })
+    );
+    ember.position.set(0.14, 1.185, 0.495);
+    ember.rotation.set(-Math.PI / 2 + 0.16, 0, 0);
+    g.add(ember);
+
+    const smoke = buildSteam({ count: 6, spread: 0.06, rise: 0.95, size: 0.15, color: 0xd0d1d0, opacity: 0.22, wind: 0.2 });
+    smoke.group.position.set(0.14, 1.21, 0.49);
     g.add(smoke.group);
     g.userData.steamPuffs = smoke.puffs;
   } else {

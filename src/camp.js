@@ -120,7 +120,8 @@ export function buildCamp(center) {
   const seatHats = ["#7a5a34", "#2a3a5a", "#b5482f", "#2f5d6a", "#333333"];
   const mugCols = ["#efe9df", "#d9534f", "#5a8fb8", "#e8c46a", "#e2ded6"];
   const R = 2.6;
-  [55, 110, 165, 250, 305].forEach((deg, i) => {
+  // Three seated around the fire; the leader (below) makes four at the summit.
+  [70, 150, 300].forEach((deg, i) => {
     const a = (deg * Math.PI) / 180;
     const px = Math.sin(a) * R;
     const pz = Math.cos(a) * R;
@@ -142,7 +143,7 @@ export function buildCamp(center) {
     if (person.userData.steamPuffs) steamSets.push(person.userData.steamPuffs);
   });
 
-  // The leader, resting across the fire facing the camera — smoking at last.
+  // The leader, resting across the fire facing the camera — drawing on a pipe.
   const leaderA = (200 * Math.PI) / 180;
   const lpx = Math.sin(leaderA) * R, lpz = Math.cos(leaderA) * R;
   const lseat = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 1.1, 6), wood);
@@ -151,7 +152,7 @@ export function buildCamp(center) {
   lseat.rotation.y = leaderA;
   lseat.castShadow = true; lseat.receiveShadow = true;
   group.add(lseat);
-  const leader = buildSeatedPerson({ jacket: "#e8503f", pants: "#2f3a4a", hatColor: "#7a5a34", hat: "brim", cig: true });
+  const leader = buildSeatedPerson({ jacket: "#e8503f", pants: "#2f3a4a", hatColor: "#7a5a34", hat: "brim", pipe: true });
   leader.position.set(lpx, 0.22, lpz);
   leader.rotation.y = leaderA + Math.PI; // face the fire (and the camera)
   leader.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });

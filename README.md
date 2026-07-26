@@ -85,16 +85,17 @@ obstacles and the team never clips through anything.
 
 ## Notes
 
-- **Look & feel** — a **viewfinder intro** (the trailhead opens through a DSLR /
-  video-cam HUD — REC, focus box, thirds grid, cine bars — then a movie-style
-  camera push-in reveals the live trail), filmic (ACES) tone mapping, crisp sun
-  shadows, bloom, a three-band sky with a sun halo, slope-based terrain (grass /
-  rock / snow), a pine tree-line, meadow flowers, scattered boulders, rivers
-  with source tarns and a plank footbridge, a cascade waterfall, gliding birds,
-  a drifting sea of clouds, a team of climbers with a dog, a **cliff-side rope
-  passage** near the top, a **starry-night summit camp** (cooking pot, campfire
-  smoke, steaming mugs, the leader smoking by the fire, a rising moon), and a
-  sunrise → day → golden hour → dusk → night arc.
+- **Look & feel** — a **cinematic summit-reveal intro** (an expedition title
+  card over drifting dawn mist while the 3D camera cranes down from the distant
+  peak to the trailhead, then the mist clears and the card lifts away), filmic
+  (ACES) tone mapping, crisp sun shadows, bloom, a three-band sky with a sun
+  halo, slope-based terrain (grass / rock / snow), a pine tree-line, meadow
+  flowers, scattered boulders, rivers with source tarns and a plank footbridge,
+  a cascade waterfall, gliding birds, a drifting sea of clouds, a team of four
+  climbers with a dog, a **cliff-side rope passage** near the top, a
+  **starry-night summit camp** (cooking pot, campfire smoke, steaming mugs, the
+  leader drawing on a pipe by the fire, a rising moon), and a sunrise → day →
+  golden hour → dusk → night arc.
 - **Performance** — low-poly geometry, `InstancedMesh` for the forest/rocks,
   capped pixel ratio, render pauses when the tab is hidden. Under
   `prefers-reduced-motion` the walk cycle and bloom are disabled to stay light.

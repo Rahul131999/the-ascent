@@ -34,21 +34,18 @@
   <!-- The 3D scene renders here, fixed behind everything -->
   <canvas id="scene" aria-hidden="true"></canvas>
 
-  <!-- Intro: the trailhead seen through a DSLR/video-cam viewfinder (REC, focus
-       box, thirds grid, cine bars), then a movie-style push-in reveals the trail -->
-  <div id="intro" class="vf" aria-hidden="true">
-    <div class="vf__bar vf__bar--top"></div>
-    <div class="vf__bar vf__bar--bottom"></div>
-    <div class="vf__grid"></div>
-    <div class="vf__frame">
-      <span class="vf__c vf__c--tl"></span><span class="vf__c vf__c--tr"></span>
-      <span class="vf__c vf__c--bl"></span><span class="vf__c vf__c--br"></span>
+  <!-- Intro: an expedition title card over drifting summit mist. The 3D camera
+       cranes down from the peak to the trailhead while the mist clears and the
+       card lifts away. Skipped on first scroll and for reduced-motion. -->
+  <div id="intro" class="intro" aria-hidden="true">
+    <div class="intro__mist"></div>
+    <div class="intro__card">
+      <p class="intro__eyebrow">An expedition</p>
+      <h1 class="intro__title">The Ascent</h1>
+      <p class="intro__by">Rahul Saharan · Software Engineer</p>
+      <div class="intro__rule"><span></span></div>
+      <p class="intro__coords">0&nbsp;m &nbsp;→&nbsp; 4,810&nbsp;m</p>
     </div>
-    <div class="vf__af"></div>
-    <div class="vf__rec"><span class="vf__dot"></span>REC<span class="vf__tc" id="vfTc">00:00:00</span></div>
-    <div class="vf__info vf__info--right">4K · 24fps</div>
-    <div class="vf__exif">F2.8 · 1/50 · ISO 400</div>
-    <div class="vf__zoom">24mm</div>
   </div>
 
   <!-- Heads-up display: altitude gauge + trail map -->

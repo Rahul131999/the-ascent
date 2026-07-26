@@ -84,79 +84,74 @@ body.no-webgl #scene { display: none; }
 }
 
 /* ==========================================================================
-   Intro  —  the trailhead seen through a DSLR / video-cam viewfinder, then a
-   movie-style push-in (driven by the 3D camera) reveals the live trail. The
-   overlay simply fades and the cine bars open when the push-in finishes.
+   Intro  —  an expedition title card over drifting summit mist. The 3D camera
+   cranes down from the peak to the trailhead; the mist thins and the card
+   lifts away once the descent settles (opacity/transform only — no jank).
    ========================================================================== */
-.vf {
+.intro {
   position: fixed; inset: 0; z-index: 90; pointer-events: none;
-  color: rgba(255, 255, 255, 0.9);
-  font: 500 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
-  letter-spacing: 0.1em;
-  transition: opacity 0.8s ease;
+  display: grid; place-items: center;
+  transition: opacity 1s ease;
 }
-.vf.is-done { opacity: 0; }
+.intro.is-done { opacity: 0; }
 
-/* Cinematic letterbox bars that open as the shot resolves */
-.vf__bar {
-  position: absolute; left: 0; right: 0; height: 8vh; background: #05070c;
-  transition: transform 0.9s cubic-bezier(.6, .02, .2, 1);
-}
-.vf__bar--top { top: 0; }
-.vf__bar--bottom { bottom: 0; }
-.vf.is-done .vf__bar--top { transform: translateY(-100%); }
-.vf.is-done .vf__bar--bottom { transform: translateY(100%); }
-
-/* Soft viewfinder vignette (looking through glass) */
-.vf::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  box-shadow: inset 0 0 170px 34px rgba(0, 0, 0, 0.45);
-}
-
-/* Rule-of-thirds grid */
-.vf__grid {
-  position: absolute; inset: 9vh 5vw; opacity: 0.25;
+/* Soft, slowly drifting mountain mist that thins as the shot resolves */
+.intro__mist {
+  position: absolute; inset: -12%;
   background:
-    linear-gradient(to right, transparent calc(33.3% - 1px), rgba(255,255,255,.7) calc(33.3% - 1px) 33.3%, transparent 33.3%),
-    linear-gradient(to right, transparent calc(66.6% - 1px), rgba(255,255,255,.7) calc(66.6% - 1px) 66.6%, transparent 66.6%),
-    linear-gradient(to bottom, transparent calc(33.3% - 1px), rgba(255,255,255,.7) calc(33.3% - 1px) 33.3%, transparent 33.3%),
-    linear-gradient(to bottom, transparent calc(66.6% - 1px), rgba(255,255,255,.7) calc(66.6% - 1px) 66.6%, transparent 66.6%);
+    radial-gradient(60% 45% at 30% 22%, rgba(233, 240, 255, 0.55), transparent 70%),
+    radial-gradient(55% 40% at 72% 34%, rgba(214, 226, 247, 0.5), transparent 72%),
+    radial-gradient(85% 60% at 50% 98%, rgba(197, 212, 238, 0.62), transparent 74%),
+    linear-gradient(180deg, rgba(178, 197, 232, 0.28), rgba(120, 140, 180, 0.12));
+  filter: blur(6px);
+  animation: mistDrift 15s ease-in-out infinite alternate;
+  transition: opacity 1.4s ease;
+}
+.intro.is-done .intro__mist { opacity: 0; }
+@keyframes mistDrift {
+  from { transform: translate3d(-2.5%, 0, 0) scale(1.05); }
+  to   { transform: translate3d(2.5%, -1.6%, 0) scale(1.12); }
 }
 
-/* Corner framing brackets */
-.vf__frame { position: absolute; inset: 10vh 6vw; }
-.vf__c { position: absolute; width: 32px; height: 32px; border: 2px solid rgba(255,255,255,.85); }
-.vf__c--tl { top: 0; left: 0; border-right: none; border-bottom: none; }
-.vf__c--tr { top: 0; right: 0; border-left: none; border-bottom: none; }
-.vf__c--bl { bottom: 0; left: 0; border-right: none; border-top: none; }
-.vf__c--br { bottom: 0; right: 0; border-left: none; border-top: none; }
-
-/* Centre auto-focus box + crosshair */
-.vf__af {
-  position: absolute; left: 50%; top: 50%; width: 118px; height: 84px;
-  transform: translate(-50%, -50%);
-  border: 1.5px solid rgba(122, 255, 150, 0.85);
+/* The title card: expedition typography that rises in, then lifts on landing */
+.intro__card {
+  position: relative; text-align: center; color: #f4f7ff; padding: 0 6vw;
+  text-shadow: 0 2px 30px rgba(10, 18, 40, 0.55);
+  transform: translateY(0); opacity: 1;
+  transition: transform 1s cubic-bezier(.6, .02, .2, 1), opacity 0.9s ease;
+  animation: cardIn 1.5s cubic-bezier(.2, .7, .2, 1);
 }
-.vf__af::before, .vf__af::after {
-  content: ""; position: absolute; left: 50%; top: 50%; background: rgba(122,255,150,.85);
+.intro.is-done .intro__card { transform: translateY(-24px); opacity: 0; }
+@keyframes cardIn { from { transform: translateY(28px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+.intro__eyebrow {
+  margin: 0 0 0.7rem; font: 600 0.82rem/1 "Inter", sans-serif;
+  letter-spacing: 0.42em; text-transform: uppercase; color: rgba(244, 247, 255, 0.82);
 }
-.vf__af::before { width: 14px; height: 1.5px; transform: translate(-50%, -50%); }
-.vf__af::after { width: 1.5px; height: 14px; transform: translate(-50%, -50%); }
+.intro__title { margin: 0; font: 700 clamp(3rem, 11vw, 7rem)/0.95 "Fraunces", serif; letter-spacing: 0.01em; }
+.intro__by {
+  margin: 0.8rem 0 0; font: 500 clamp(0.95rem, 2.4vw, 1.15rem)/1.4 "Inter", sans-serif;
+  color: rgba(244, 247, 255, 0.9); letter-spacing: 0.02em;
+}
+.intro__rule {
+  margin: 1.4rem auto 1.1rem; width: min(240px, 60vw); height: 1px;
+  background: rgba(244, 247, 255, 0.22); position: relative; overflow: hidden;
+}
+.intro__rule span {
+  position: absolute; inset: 0; margin: auto; height: 1px; width: 0;
+  background: rgba(244, 247, 255, 0.9);
+  animation: ruleGrow 2.4s cubic-bezier(.6, .02, .2, 1) 0.35s forwards;
+}
+@keyframes ruleGrow { to { width: 100%; } }
+.intro__coords {
+  margin: 0; font: 500 0.82rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.3em; color: rgba(244, 247, 255, 0.72);
+}
 
-/* REC indicator + readouts */
-.vf__rec { position: absolute; top: calc(10vh + 16px); left: calc(6vw + 18px); display: flex; align-items: center; gap: 9px; color: #fff; }
-.vf__dot { width: 11px; height: 11px; border-radius: 50%; background: #ff3b30; box-shadow: 0 0 8px rgba(255,59,48,.8); animation: recBlink 1s steps(1, end) infinite; }
-@keyframes recBlink { 50% { opacity: 0.12; } }
-.vf__tc { color: rgba(255,255,255,.75); }
-.vf__info { position: absolute; top: calc(10vh + 16px); color: rgba(255,255,255,.8); }
-.vf__info--right { right: calc(6vw + 18px); }
-.vf__exif { position: absolute; bottom: calc(10vh + 16px); left: 50%; transform: translateX(-50%); color: rgba(255,255,255,.8); }
-.vf__zoom { position: absolute; bottom: calc(10vh + 16px); right: calc(6vw + 18px); color: rgba(255,255,255,.8); }
+@media (prefers-reduced-motion: reduce) { .intro { display: none; } }
 
-@media (prefers-reduced-motion: reduce) { .vf { display: none; } }
-
-/* Hold the page UI back while the viewfinder intro plays, then let it fade in
-   once the push-in resolves (so you're purely "looking through the camera").
+/* Hold the page UI back while the intro plays, then let it fade in once the
+   crane-down settles (so the reveal is purely the mountain).
    `!important` beats the later `body.is-ready …` reveal rules regardless of order. */
 .trail, .trailmap { transition: opacity 0.8s ease; }
 body.intro-playing .hud,

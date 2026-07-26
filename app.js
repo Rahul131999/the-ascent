@@ -250,10 +250,10 @@ function finishLoading() {
   });
 }
 
-// The trailhead opens as if seen through a DSLR / video-cam viewfinder (REC,
-// focus box, thirds grid, cine bars); the 3D camera then pushes in like a movie
-// shot, and the overlay fades + the bars open once it settles. Skips on the
-// first scroll/tap; disabled for reduced-motion / no-WebGL.
+// The site opens on an expedition title card over drifting summit mist while
+// the 3D camera cranes down from the peak to the trailhead; the mist clears and
+// the card lifts away once the descent settles. Skips on the first scroll/tap;
+// disabled for reduced-motion / no-WebGL.
 function playIntro() {
   const intro = document.getElementById("intro");
   if (!intro) return;
@@ -263,25 +263,15 @@ function playIntro() {
   }
   document.body.classList.add("intro-playing"); // hold the page UI back until the reveal
 
-  // Running REC timecode (mm:ss:ff at ~24fps) for the viewfinder.
-  const tc = document.getElementById("vfTc");
-  let f = 0;
-  const ticker = setInterval(() => {
-    f++;
-    const ss = Math.floor(f / 24), ff = f % 24;
-    if (tc) tc.textContent = `00:${String(ss).padStart(2, "0")}:${String(ff).padStart(2, "0")}`;
-  }, 42);
-
   let done = false;
   const finish = () => {
     if (done) return;
     done = true;
-    clearInterval(ticker);
     document.body.classList.remove("intro-playing"); // fade the page UI in
-    intro.classList.add("is-done");        // fade viewfinder + open the cine bars
-    setTimeout(() => intro.remove(), 1000);
+    intro.classList.add("is-done");        // clear the mist + lift the title card
+    setTimeout(() => intro.remove(), 1200);
   };
-  scene.playIntro(null, finish);           // finish() fires when the push-in ends (or on scroll-skip)
+  scene.playIntro(null, finish);           // finish() fires when the crane-down ends (or on scroll-skip)
 }
 
 // ---------------------------------------------------------------------------
