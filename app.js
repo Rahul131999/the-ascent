@@ -200,6 +200,11 @@ const toastName = document.getElementById("toastName");
 const toastAlt = document.getElementById("toastAlt");
 let lastActive = 0;
 let toastTimer = 0;
+let hintDismissed = false;
+
+// Always begin the climb from the trailhead on load/reload — never restore a
+// previous scroll position (which would drop you mid-mountain and skip the intro).
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
 function announceCheckpoint(index, meters) {
   const wp = waypoints[index];
@@ -250,28 +255,39 @@ function finishLoading() {
   });
 }
 
-// The site opens on an expedition title card over drifting summit mist while
-// the 3D camera cranes down from the peak to the trailhead; the mist clears and
-// the card lifts away once the descent settles. Skips on the first scroll/tap;
-// disabled for reduced-motion / no-WebGL.
+// The site opens on the portfolio shown on a computer screen. Clicking the
+// screen zooms into it (CSS) and drops you onto the 3D trail with a short
+// camera push-in. Skipped when deep-linked or when there's no 3D behind it.
 function playIntro() {
-  const intro = document.getElementById("intro");
-  if (!intro) return;
-  if (reducedMotion || !scene || document.body.classList.contains("no-webgl")) {
-    intro.remove();
+  const boot = document.getElementById("boot");
+  if (!boot) return;
+
+  // Deep links (?p= / #section) jump straight in — no "click to enter" screen.
+  const params = new URLSearchParams(location.search);
+  const deepLinked = !Number.isNaN(parseFloat(params.get("p"))) || !!location.hash;
+  if (deepLinked || !scene || document.body.classList.contains("no-webgl")) {
+    boot.remove();
     return;
   }
-  document.body.classList.add("intro-playing"); // hold the page UI back until the reveal
 
-  let done = false;
-  const finish = () => {
-    if (done) return;
-    done = true;
-    document.body.classList.remove("intro-playing"); // fade the page UI in
-    intro.classList.add("is-done");        // clear the mist + lift the title card
-    setTimeout(() => intro.remove(), 1200);
+  document.body.classList.add("booting");  // hold the page UI back behind the monitor
+  const screen = document.getElementById("bootScreen");
+
+  let entered = false;
+  const enter = () => {
+    if (entered) return;
+    entered = true;
+    boot.classList.add("is-entering");       // zoom into the screen + fade it out
+    document.body.classList.remove("booting"); // fade the page UI in
+    scene.playIntro(null, null);             // a short push-in as we drop into the world
+    setTimeout(() => boot.remove(), 1100);
   };
-  scene.playIntro(null, finish);           // finish() fires when the crane-down ends (or on scroll-skip)
+
+  boot.addEventListener("click", enter);
+  screen?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); enter(); }
+  });
+  screen?.focus?.({ preventScroll: true });
 }
 
 // ---------------------------------------------------------------------------
@@ -308,9 +324,11 @@ function updateProgress() {
     dots[active]?.classList.add("is-pulse");
   }
 
-  // Hide the scroll hint once we're moving
-  if (window.scrollY > 40) scrollHint.classList.add("is-gone");
-  else scrollHint.classList.remove("is-gone");
+  // Hide the scroll hint the first time we move — and keep it hidden.
+  if (!hintDismissed && window.scrollY > 40) {
+    hintDismissed = true;
+    scrollHint.classList.add("is-gone");
+  }
 }
 
 function onScroll() {
@@ -333,6 +351,8 @@ function startScrollTracking() {
     window.scrollTo({ top: clamp01(p) * max, behavior: "auto" });
   } else if (location.hash) {
     document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "auto" });
+  } else {
+    window.scrollTo(0, 0); // fresh load → start at the trailhead
   }
   updateProgress();
 }

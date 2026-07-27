@@ -262,21 +262,19 @@ export function createScene(canvas, opts = {}) {
   let running = false, raf = 0;
   let composer = null, bloomPass = null;
 
-  // Cinematic opening: a crane-down summit reveal. The camera starts as a high
-  // aerial gazing up at the distant peak, then arcs down and forward — through
-  // clearing mist (a DOM overlay) — to settle behind the team at the trailhead.
-  const INTRO_DUR = 4.4;                    // seconds (wall-clock, framerate-independent)
-  let introActive = false, introStart = 0, introPosed = false;
+  // A short arrival push-in, triggered when the visitor clicks through the
+  // computer-screen intro: the camera starts a touch back + wide and dollies to
+  // the normal follow framing, so you feel like you drop into the world.
+  const INTRO_DUR = 1.9;                    // seconds (wall-clock, framerate-independent)
+  let introActive = false, introStart = 0;
   let onIntroProgress = null, onIntroEnd = null;
-  const _introStartPos = new THREE.Vector3(), _introStartLook = new THREE.Vector3();
-  const _introEndPos = new THREE.Vector3(), _introEndLook = new THREE.Vector3();
+  const _ivec = new THREE.Vector3();
 
   function playIntro(onProgress, onEnd) {
     onIntroProgress = onProgress || null;
     onIntroEnd = onEnd || null;
     if (reduced) { introActive = false; if (onIntroEnd) { const cb = onIntroEnd; onIntroEnd = null; cb(); } return; }
     introActive = true;
-    introPosed = false;
     introStart = performance.now();
   }
   function endIntro() {
@@ -287,24 +285,14 @@ export function createScene(canvas, opts = {}) {
     const cb = onIntroEnd; onIntroEnd = null;
     if (cb) cb();
   }
-  /** Crane the camera from a high aerial (gazing at the peak) down to the normal
-   *  follow framing over the intro. The follow pose that `placeRig` just wrote
-   *  into `camera`/`_look` is the landing target; the aerial start is captured
-   *  once so the descent never jumps. `k` runs 0→1 across INTRO_DUR. */
-  function applyIntroCamera(k) {
-    // Landing target = the follow pose placeRig produced this frame.
-    _introEndPos.copy(camera.position);
-    _introEndLook.copy(_look);
-    if (!introPosed) {
-      // High, pulled back over the trailhead, gazing at the distant summit.
-      _introStartPos.set(_introEndPos.x - 12, _introEndPos.y + 96, _introEndPos.z + 58);
-      _introStartLook.set(campCenter.x, campCenter.y + 12, campCenter.z);
-      introPosed = true;
-    }
-    const e = easeInOut(k);
-    camera.position.lerpVectors(_introStartPos, _introEndPos, e);
-    _look.lerpVectors(_introStartLook, _introEndLook, e);
-    camera.fov = 62 - 7 * e;               // a touch wide up high → normal on landing
+  /** Blend the just-computed follow camera back toward a slightly wider, further
+   *  vantage by `e` (1 at the start → 0 on landing) for a gentle arrival dolly. */
+  function applyIntroCamera(e) {
+    _ivec.subVectors(camera.position, _look);
+    if (_ivec.lengthSq() > 1e-6) _ivec.normalize();
+    camera.position.addScaledVector(_ivec, e * 12);
+    camera.position.y += e * 4;
+    camera.fov = 55 + e * 12;              // a touch wide → normal (a small dolly-in)
     camera.updateProjectionMatrix();
     camera.lookAt(_look);
   }
@@ -338,7 +326,7 @@ export function createScene(canvas, opts = {}) {
     placeRig(currentT, walkPhase);
     if (introActive) {
       const k = clamp01((performance.now() - introStart) / (INTRO_DUR * 1000));
-      applyIntroCamera(k);                   // crane down from the peak → trailhead
+      applyIntroCamera(1 - easeInOut(k));    // slightly wide/back → normal framing
       if (onIntroProgress) onIntroProgress(k);
       if (k >= 1) endIntro();
     }

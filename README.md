@@ -74,7 +74,7 @@ modules under `src/`.
 | `water.js` | rivers (source tarns + a crossing) and the cascade waterfall (animated) |
 | `scenery.js` | ranges, forest, rocks, meadows, clouds, birds, stars (all kept off the path) |
 | `characters.js` | the leader, crew and dog rigs, steaming mugs + reusable smoke/steam |
-| `camp.js` | the summit camp (cooking pot, smoke, lantern, seated team with mugs, tents, dog) |
+| `camp.js` | the summit camp (teepee bonfire, smoke, lantern, seated team with beers, tents, dog) |
 | `passage.js` | the narrow cliff-side rope passage (rocky bluff, handline) the team steady on |
 | `postfx.js` | optional bloom post-processing |
 
@@ -85,17 +85,17 @@ obstacles and the team never clips through anything.
 
 ## Notes
 
-- **Look & feel** — a **cinematic summit-reveal intro** (an expedition title
-  card over drifting dawn mist while the 3D camera cranes down from the distant
-  peak to the trailhead, then the mist clears and the card lifts away), filmic
+- **Look & feel** — a **click-to-enter intro** (the portfolio is shown on a
+  computer screen; clicking it zooms into the display and drops you onto the
+  trail with a short camera push-in), filmic
   (ACES) tone mapping, crisp sun shadows, bloom, a three-band sky with a sun
   halo, slope-based terrain (grass / rock / snow), a pine tree-line, meadow
   flowers, scattered boulders, rivers with source tarns and a plank footbridge,
   a cascade waterfall, gliding birds, a drifting sea of clouds, a team of four
   climbers with a dog, a **cliff-side rope passage** near the top, a
-  **starry-night summit camp** (cooking pot, campfire smoke, steaming mugs, the
-  leader drawing on a pipe by the fire, a rising moon), and a sunrise → day →
-  golden hour → dusk → night arc.
+  **starry-night summit camp** (a teepee bonfire the team warm up around with a
+  beer, campfire smoke, the leader drawing on a pipe, a rising moon), and a
+  sunrise → day → golden hour → dusk → night arc.
 - **Performance** — low-poly geometry, `InstancedMesh` for the forest/rocks,
   capped pixel ratio, render pauses when the tab is hidden. Under
   `prefers-reduced-motion` the walk cycle and bloom are disabled to stay light.

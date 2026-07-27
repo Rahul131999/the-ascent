@@ -9,7 +9,7 @@
 // ============================================================================
 
 import * as THREE from "three";
-import { buildSeatedPerson, buildTent, buildDog, buildSteam, updateSteam } from "./characters.js";
+import { buildSeatedPerson, buildTent, buildDog, buildBeer, buildSteam, updateSteam } from "./characters.js";
 
 const mat = (color, rough = 1) => new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: rough });
 
@@ -47,7 +47,7 @@ export function buildCamp(center) {
     group.add(c);
   }
 
-  // Crossed logs in the fire.
+  // Crossed logs at the base of the fire.
   for (let k = 0; k < 3; k++) {
     const log = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.5, 6), wood);
     log.position.y = 0.2;
@@ -55,6 +55,23 @@ export function buildCamp(center) {
     log.rotation.y = (k / 3) * Math.PI;
     log.castShadow = true;
     group.add(log);
+  }
+
+  // Teepee of kindling logs leaning into the fire — a proper bonfire the team
+  // gather round to warm up (this replaces the old cooking pot & tripod).
+  {
+    const apex = new THREE.Vector3(0, 1.7, 0);
+    const up = new THREE.Vector3(0, 1, 0);
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 + 0.3;
+      const foot = new THREE.Vector3(Math.cos(a) * 0.5, 0.15, Math.sin(a) * 0.5);
+      const dir = new THREE.Vector3().subVectors(apex, foot);
+      const kl = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.085, dir.length(), 6), wood);
+      kl.position.copy(foot).addScaledVector(dir, 0.5);
+      kl.quaternion.setFromUnitVectors(up, dir.clone().normalize());
+      kl.castShadow = true;
+      group.add(kl);
+    }
   }
 
   // Flame (emissive → glows with bloom) + a warm point light.
@@ -83,42 +100,23 @@ export function buildCamp(center) {
   group.add(smoke.group);
   steamSets.push(smoke.puffs);
 
-  // --- Cooking tripod with a steaming pot hanging over the fire ---
-  const tripod = new THREE.Group();
-  const apex = new THREE.Vector3(0, 2.7, 0);
-  const up = new THREE.Vector3(0, 1, 0);
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * Math.PI * 2 + 0.4;
-    const foot = new THREE.Vector3(Math.cos(a) * 1.25, 0, Math.sin(a) * 1.25);
-    const dir = new THREE.Vector3().subVectors(apex, foot);
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, dir.length(), 5), darkWood);
-    leg.position.copy(foot).addScaledVector(dir, 0.5);
-    leg.quaternion.setFromUnitVectors(up, dir.clone().normalize());
-    tripod.add(leg);
-  }
-  const potMat = mat("#26262b", 0.7);
-  const hook = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.7, 4), darkWood);
-  hook.position.y = 2.2;
-  tripod.add(hook);
-  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.55, 12), potMat);
-  pot.position.y = 1.7;
-  tripod.add(pot);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.05, 6, 12), potMat);
-  rim.position.y = 1.97;
-  rim.rotation.x = Math.PI / 2;
-  tripod.add(rim);
-  tripod.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-  group.add(tripod);
+  // --- A few beers set out on the ground by the fire (the camera side) ---
+  [
+    { x: 1.7, z: 1.8, c: "#8a4a12", r: 0.3 },
+    { x: 1.98, z: 1.45, c: "#3f5a1e", r: -0.6 },
+    { x: -1.7, z: 1.95, c: "#7a3410", r: 0.9 },
+  ].forEach((b) => {
+    const bottle = buildBeer(b.c);
+    bottle.position.set(b.x, 0, b.z);
+    bottle.rotation.y = b.r;
+    bottle.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    group.add(bottle);
+  });
 
-  const potSteam = buildSteam({ count: 6, spread: 0.25, rise: 1.4, size: 0.34, opacity: 0.28, wind: 0.4 });
-  potSteam.group.position.set(0, 2.0, 0);
-  group.add(potSteam.group);
-  steamSets.push(potSteam.puffs);
-
-  // --- Log seats + the seated team (steaming mugs), +z side open to the camera ---
+  // --- Log seats + the seated team (cold beers), +z side open to the camera ---
   const seatCols = ["#e8503f", "#3f7cc2", "#4bb054", "#c765b0", "#e0a24c"];
   const seatHats = ["#7a5a34", "#2a3a5a", "#b5482f", "#2f5d6a", "#333333"];
-  const mugCols = ["#efe9df", "#d9534f", "#5a8fb8", "#e8c46a", "#e2ded6"];
+  const beerCols = ["#8a4a12", "#3f5a1e", "#7a3410", "#9a5a1a", "#2f4a18"];
   const R = 2.6;
   // Three seated around the fire; the leader (below) makes four at the summit.
   [70, 150, 300].forEach((deg, i) => {
@@ -134,7 +132,8 @@ export function buildCamp(center) {
     const person = buildSeatedPerson({
       jacket: seatCols[i % seatCols.length],
       hatColor: seatHats[i % seatHats.length],
-      mug: mugCols[i % mugCols.length],
+      drink: "beer",
+      beer: beerCols[i % beerCols.length],
     });
     person.position.set(px, 0.22, pz);
     person.rotation.y = a + Math.PI; // face the fire

@@ -34,18 +34,26 @@
   <!-- The 3D scene renders here, fixed behind everything -->
   <canvas id="scene" aria-hidden="true"></canvas>
 
-  <!-- Intro: an expedition title card over drifting summit mist. The 3D camera
-       cranes down from the peak to the trailhead while the mist clears and the
-       card lifts away. Skipped on first scroll and for reduced-motion. -->
-  <div id="intro" class="intro" aria-hidden="true">
-    <div class="intro__mist"></div>
-    <div class="intro__card">
-      <p class="intro__eyebrow">An expedition</p>
-      <h1 class="intro__title">The Ascent</h1>
-      <p class="intro__by">Rahul Saharan · Software Engineer</p>
-      <div class="intro__rule"><span></span></div>
-      <p class="intro__coords">0&nbsp;m &nbsp;→&nbsp; 4,810&nbsp;m</p>
+  <!-- Intro: the portfolio shown on a computer screen. Click the screen to zoom
+       into it and drop into the 3D trail. Skipped for no-WebGL. -->
+  <div id="boot" class="boot">
+    <div class="boot__device">
+      <button class="boot__screen" id="bootScreen" type="button" aria-label="Enter the portfolio">
+        <div class="boot__scene">
+          <div class="boot__stars"></div>
+          <div class="boot__peak"></div>
+          <div class="boot__title">
+            <p class="boot__eyebrow">Rahul Saharan · Portfolio</p>
+            <h1 class="boot__name">The Ascent</h1>
+          </div>
+          <div class="boot__enter"><span class="boot__play">▶</span> Click to begin the climb</div>
+        </div>
+        <div class="boot__glass"></div>
+      </button>
+      <div class="boot__neck"></div>
+      <div class="boot__base"></div>
     </div>
+    <p class="boot__hint">Click the screen</p>
   </div>
 
   <!-- Heads-up display: altitude gauge + trail map -->

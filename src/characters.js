@@ -196,15 +196,34 @@ export function buildMug(color = "#efe9df") {
   return mug;
 }
 
+/** A stubby beer bottle — amber/green glass body, tapered neck, gold cap and a
+ *  little paper label. No steam (it's a cold one), so nothing to animate. */
+export function buildBeer(color = "#8a4a12") {
+  const bottle = new THREE.Group();
+  const glass = mat(color, 0.35);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.19, 10), glass);
+  body.position.y = 0.095;
+  const shoulder = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.052, 0.06, 10), glass);
+  shoulder.position.y = 0.22;
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 0.1, 8), glass);
+  neck.position.y = 0.3;
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.022, 8), mat("#d8c24a", 0.5));
+  cap.position.y = 0.362;
+  const label = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.054, 0.08, 10, 1, true), mat("#efe7d2", 0.7));
+  label.position.y = 0.085;
+  bottle.add(body, shoulder, neck, cap, label);
+  return bottle;
+}
+
 /**
  * A person sitting with knees up, facing +z (the fire). By default they cup a
- * steaming mug; with `opts.pipe` they instead raise a hand and draw on a briar
- * tobacco pipe (a wooden bowl with a smouldering ember + a wisp of smoke).
- * `opts.hat` picks 'beanie' or 'brim'. Any live smoke/steam puffs are exposed
- * on `group.userData.steamPuffs`.
+ * steaming mug; `opts.drink: 'beer'` hands them a bottle instead, and
+ * `opts.pipe` instead raises a hand to draw on a briar tobacco pipe (a wooden
+ * bowl with a smouldering ember + a wisp of smoke). `opts.hat` picks 'beanie'
+ * or 'brim'. Any live smoke/steam puffs are exposed on `group.userData.steamPuffs`.
  */
 export function buildSeatedPerson(opts = {}) {
-  const o = { jacket: "#e8503f", pants: "#2f3a4a", hatColor: "#7a5a34", mug: "#efe9df", hat: "beanie", pipe: false, ...opts };
+  const o = { jacket: "#e8503f", pants: "#2f3a4a", hatColor: "#7a5a34", mug: "#efe9df", beer: "#8a4a12", drink: "mug", hat: "beanie", pipe: false, ...opts };
   const g = new THREE.Group();
   const jacket = mat(o.jacket, 0.9);
   const pants = mat(o.pants);
@@ -275,13 +294,19 @@ export function buildSeatedPerson(opts = {}) {
       const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.17), jacket);
       arm.position.set(x, 0.72, 0.36);
       arm.rotation.x = 0.98;
-      arm.rotation.z = x > 0 ? -0.12 : 0.12;   // draw the hands inward to cup the mug
+      arm.rotation.z = x > 0 ? -0.12 : 0.12;   // draw the hands inward to hold the drink
       g.add(arm);
     });
-    const mug = buildMug(o.mug);
-    mug.position.set(0, 0.64, 0.55);
-    g.add(mug);
-    g.userData.steamPuffs = mug.userData.steamPuffs;
+    if (o.drink === "beer") {
+      const beer = buildBeer(o.beer);
+      beer.position.set(0, 0.66, 0.55);
+      g.add(beer);
+    } else {
+      const mug = buildMug(o.mug);
+      mug.position.set(0, 0.64, 0.55);
+      g.add(mug);
+      g.userData.steamPuffs = mug.userData.steamPuffs;
+    }
   }
 
   return g;

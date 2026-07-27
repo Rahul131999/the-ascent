@@ -84,80 +84,95 @@ body.no-webgl #scene { display: none; }
 }
 
 /* ==========================================================================
-   Intro  —  an expedition title card over drifting summit mist. The 3D camera
-   cranes down from the peak to the trailhead; the mist thins and the card
-   lifts away once the descent settles (opacity/transform only — no jank).
+   Intro  —  the portfolio shown on a computer screen. Click the screen to zoom
+   into it and drop into the 3D trail (transform/opacity only — no jank).
    ========================================================================== */
-.intro {
-  position: fixed; inset: 0; z-index: 90; pointer-events: none;
+.boot {
+  position: fixed; inset: 0; z-index: 90;
   display: grid; place-items: center;
-  transition: opacity 1s ease;
+  background: radial-gradient(130% 100% at 50% 0%, #1b2540 0%, #0b1020 55%, #06090f 100%);
+  transition: opacity 0.7s ease 0.28s;
 }
-.intro.is-done { opacity: 0; }
+.boot.is-entering { opacity: 0; pointer-events: none; }
 
-/* Soft, slowly drifting mountain mist that thins as the shot resolves */
-.intro__mist {
-  position: absolute; inset: -12%;
+.boot__device { position: relative; display: flex; flex-direction: column; align-items: center; }
+
+/* The monitor screen (a button — the whole thing is clickable) */
+.boot__screen {
+  position: relative; overflow: hidden; cursor: pointer; padding: 0; border: 0;
+  width: min(72vw, 740px); aspect-ratio: 16 / 10; border-radius: 14px; background: #05070c;
+  box-shadow:
+    0 0 0 12px #161b22, 0 0 0 14px #0a0c11,
+    0 26px 60px rgba(0, 0, 0, 0.55), 0 0 90px rgba(90, 130, 220, 0.14);
+  transform-origin: 50% 50%;
+  transition: transform 0.9s cubic-bezier(.6, .02, .2, 1);
+}
+.boot__screen:focus-visible { box-shadow: 0 0 0 12px #161b22, 0 0 0 15px #6ea0ff, 0 26px 60px rgba(0, 0, 0, 0.55); outline: none; }
+.boot.is-entering .boot__screen { transform: scale(16); }
+
+/* The start-screen displayed on the monitor: a dawn ridge + the title */
+.boot__scene {
+  position: absolute; inset: 0; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, #f7b169 0%, #f0d9a8 34%, #cfe0c0 60%, #7fae74 100%);
+}
+.boot__peak {
+  position: absolute; left: -5%; right: -5%; bottom: 0; height: 58%; opacity: .92;
+  background: linear-gradient(180deg, #6f7f5a, #4d6a43);
+  clip-path: polygon(0 100%, 16% 52%, 30% 70%, 46% 26%, 60% 58%, 74% 40%, 88% 64%, 100% 48%, 100% 100%);
+}
+.boot__peak::after {
+  content: ""; position: absolute; inset: 0; background: #f4f7ff; opacity: .9;
+  clip-path: polygon(41% 40%, 46% 26%, 52% 40%, 48% 45%, 44% 43%);
+}
+.boot__title { position: relative; z-index: 2; text-align: center; margin-bottom: 5%; }
+.boot__eyebrow {
+  margin: 0 0 .35rem; font: 600 clamp(.5rem, 1.4vw, .72rem)/1 "Inter", sans-serif;
+  letter-spacing: .3em; text-transform: uppercase; color: rgba(50, 36, 22, .72);
+}
+.boot__name { margin: 0; font: 700 clamp(1.6rem, 6vw, 3.4rem)/.9 "Fraunces", serif; color: #3a2a18; }
+.boot__enter {
+  position: relative; z-index: 2; margin-top: 4%; padding: .55em 1.15em; border-radius: 999px;
+  background: rgba(20, 14, 8, .74); color: #fbefd8;
+  font: 600 clamp(.6rem, 1.5vw, .82rem)/1 "Inter", sans-serif; letter-spacing: .1em;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .28);
+  animation: bootPulse 1.8s ease-in-out infinite;
+}
+.boot__play { color: #ffcf8a; margin-right: .35em; }
+@keyframes bootPulse { 0%, 100% { transform: translateY(0); opacity: .92; } 50% { transform: translateY(-3px); opacity: 1; } }
+
+/* Screen glass: a soft glare + faint scanlines so it reads as a display */
+.boot__glass {
+  position: absolute; inset: 0; pointer-events: none;
   background:
-    radial-gradient(60% 45% at 30% 22%, rgba(233, 240, 255, 0.55), transparent 70%),
-    radial-gradient(55% 40% at 72% 34%, rgba(214, 226, 247, 0.5), transparent 72%),
-    radial-gradient(85% 60% at 50% 98%, rgba(197, 212, 238, 0.62), transparent 74%),
-    linear-gradient(180deg, rgba(178, 197, 232, 0.28), rgba(120, 140, 180, 0.12));
-  filter: blur(6px);
-  animation: mistDrift 15s ease-in-out infinite alternate;
-  transition: opacity 1.4s ease;
-}
-.intro.is-done .intro__mist { opacity: 0; }
-@keyframes mistDrift {
-  from { transform: translate3d(-2.5%, 0, 0) scale(1.05); }
-  to   { transform: translate3d(2.5%, -1.6%, 0) scale(1.12); }
+    linear-gradient(120deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, 0) 34%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .05) 0 2px, rgba(0, 0, 0, 0) 2px 4px);
+  box-shadow: inset 0 0 60px 10px rgba(0, 0, 0, .35);
 }
 
-/* The title card: expedition typography that rises in, then lifts on landing */
-.intro__card {
-  position: relative; text-align: center; color: #f4f7ff; padding: 0 6vw;
-  text-shadow: 0 2px 30px rgba(10, 18, 40, 0.55);
-  transform: translateY(0); opacity: 1;
-  transition: transform 1s cubic-bezier(.6, .02, .2, 1), opacity 0.9s ease;
-  animation: cardIn 1.5s cubic-bezier(.2, .7, .2, 1);
-}
-.intro.is-done .intro__card { transform: translateY(-24px); opacity: 0; }
-@keyframes cardIn { from { transform: translateY(28px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+/* Monitor stand */
+.boot__neck { width: 46px; height: 34px; margin-top: 6px; background: linear-gradient(180deg, #1b1f27, #12151b); border-radius: 0 0 6px 6px; }
+.boot__base { width: 150px; height: 12px; background: linear-gradient(180deg, #1b1f27, #0e1116); border-radius: 8px; box-shadow: 0 12px 24px rgba(0, 0, 0, .4); }
 
-.intro__eyebrow {
-  margin: 0 0 0.7rem; font: 600 0.82rem/1 "Inter", sans-serif;
-  letter-spacing: 0.42em; text-transform: uppercase; color: rgba(244, 247, 255, 0.82);
+.boot__hint {
+  position: absolute; bottom: 6vh; left: 50%; transform: translateX(-50%); margin: 0;
+  color: rgba(210, 220, 240, .6); font: 500 .72rem/1 "Inter", sans-serif;
+  letter-spacing: .26em; text-transform: uppercase; animation: bootPulse 1.8s ease-in-out infinite;
 }
-.intro__title { margin: 0; font: 700 clamp(3rem, 11vw, 7rem)/0.95 "Fraunces", serif; letter-spacing: 0.01em; }
-.intro__by {
-  margin: 0.8rem 0 0; font: 500 clamp(0.95rem, 2.4vw, 1.15rem)/1.4 "Inter", sans-serif;
-  color: rgba(244, 247, 255, 0.9); letter-spacing: 0.02em;
-}
-.intro__rule {
-  margin: 1.4rem auto 1.1rem; width: min(240px, 60vw); height: 1px;
-  background: rgba(244, 247, 255, 0.22); position: relative; overflow: hidden;
-}
-.intro__rule span {
-  position: absolute; inset: 0; margin: auto; height: 1px; width: 0;
-  background: rgba(244, 247, 255, 0.9);
-  animation: ruleGrow 2.4s cubic-bezier(.6, .02, .2, 1) 0.35s forwards;
-}
-@keyframes ruleGrow { to { width: 100%; } }
-.intro__coords {
-  margin: 0; font: 500 0.82rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
-  letter-spacing: 0.3em; color: rgba(244, 247, 255, 0.72);
+.boot.is-entering .boot__hint, .boot.is-entering .boot__neck, .boot.is-entering .boot__base { opacity: 0; transition: opacity .3s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .boot__enter, .boot__hint { animation: none; }
+  .boot.is-entering .boot__screen { transform: none; }
 }
 
-@media (prefers-reduced-motion: reduce) { .intro { display: none; } }
-
-/* Hold the page UI back while the intro plays, then let it fade in once the
-   crane-down settles (so the reveal is purely the mountain).
+/* Hold the page UI back while the boot screen is up, then let it fade in.
    `!important` beats the later `body.is-ready …` reveal rules regardless of order. */
 .trail, .trailmap { transition: opacity 0.8s ease; }
-body.intro-playing .hud,
-body.intro-playing .trailmap,
-body.intro-playing .scroll-hint,
-body.intro-playing .trail { opacity: 0 !important; pointer-events: none; }
+body.booting .hud,
+body.booting .trailmap,
+body.booting .scroll-hint,
+body.booting .trail { opacity: 0 !important; pointer-events: none; }
 
 /* ==========================================================================
    HUD  —  brand + altitude gauge
@@ -310,7 +325,10 @@ body.is-ready .trailmap { opacity: 1; }
   transition: opacity 0.6s var(--ease);
 }
 body.is-ready .scroll-hint { opacity: 1; }
-.scroll-hint.is-gone { opacity: 0; }
+/* Once dismissed it must stay hidden — this selector has to out-specify the
+   `body.is-ready .scroll-hint` reveal above, or the hint never goes away. */
+body.is-ready .scroll-hint.is-gone,
+.scroll-hint.is-gone { opacity: 0 !important; pointer-events: none; }
 .scroll-hint__arrow { animation: bob 1.6s var(--ease) infinite; font-size: 14px; }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
 @media (prefers-reduced-motion: reduce) { .scroll-hint__arrow { animation: none; } }
