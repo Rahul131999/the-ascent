@@ -12,12 +12,15 @@ import * as THREE from "three";
  * directional `light` colour, ambient tint (`amb`) and star visibility.
  */
 export const STOPS = [
-  { t: 0.00, top: "#15254f", bot: "#ff9152", sun: "#ffdca0", light: "#ffd6ac", amb: "#455680", star: 0.30 }, // sunrise
-  { t: 0.14, top: "#2f4f8f", bot: "#ffc794", sun: "#fff0d8", light: "#fff0dc", amb: "#7a89ab", star: 0.05 }, // early morning
-  { t: 0.40, top: "#1c54ad", bot: "#7fbfe8", sun: "#fff6e6", light: "#fff4df", amb: "#9fb6d6", star: 0.00 }, // clear day
-  { t: 0.68, top: "#365291", bot: "#ffc582", sun: "#ffb86b", light: "#ffd3a1", amb: "#7e88b0", star: 0.14 }, // golden hour
-  { t: 0.85, top: "#1b2450", bot: "#c96b74", sun: "#ff7a52", light: "#ffa27a", amb: "#3a4570", star: 0.55 }, // dusk
-  { t: 1.00, top: "#05070f", bot: "#0e1734", sun: "#222c48", light: "#6274b4", amb: "#141f42", star: 1.00 }, // starry night summit
+  { t: 0.00, top: "#1a2a5c", bot: "#ff8a5c", sun: "#ffd9a0", light: "#ffc7a0", amb: "#3f4f7a", star: 0.28 }, // first light
+  { t: 0.11, top: "#2c4a8f", bot: "#ffb583", sun: "#fff0d2", light: "#ffe6c8", amb: "#6b7ca6", star: 0.06 }, // sunrise
+  { t: 0.26, top: "#2360b8", bot: "#c6e4f4", sun: "#fff7ea", light: "#fff4e2", amb: "#9cb6d8", star: 0.00 }, // bright morning
+  { t: 0.42, top: "#1470d0", bot: "#a9d8f0", sun: "#fffaf0", light: "#fff6e8", amb: "#a9c2df", star: 0.00 }, // clear midday
+  { t: 0.58, top: "#2f62ac", bot: "#eeddb8", sun: "#fff1d6", light: "#ffeccf", amb: "#93a6c4", star: 0.02 }, // warm afternoon
+  { t: 0.72, top: "#34509a", bot: "#ffb063", sun: "#ffb15e", light: "#ffcf95", amb: "#7e86ac", star: 0.14 }, // golden hour
+  { t: 0.84, top: "#22285e", bot: "#ff6a45", sun: "#ff6a3c", light: "#ff9a6a", amb: "#38406a", star: 0.52 }, // fiery sunset
+  { t: 0.93, top: "#101638", bot: "#5c3f6e", sun: "#7a4a6a", light: "#8a7ab0", amb: "#262f56", star: 0.80 }, // blue hour
+  { t: 1.00, top: "#04060e", bot: "#0c1430", sun: "#1e2846", light: "#6274b4", amb: "#101a3c", star: 1.00 }, // starry night summit
 ];
 
 const _a = new THREE.Color();

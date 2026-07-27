@@ -99,6 +99,14 @@ obstacles and the team never clips through anything.
 - **Performance** — low-poly geometry, `InstancedMesh` for the forest/rocks,
   capped pixel ratio, render pauses when the tab is hidden. Under
   `prefers-reduced-motion` the walk cycle and bloom are disabled to stay light.
+- **Type** — a three-font system: **Fraunces** for display headings (the hero
+  name carries a warm sunrise gradient), **Inter** for body copy, and
+  **Space Grotesk** for the letter-spaced "expedition" micro-labels (markers,
+  eyebrows, tags, gauges).
+- **Shareable** — Open Graph + Twitter-card meta with a generated 1200×630
+  preview (`og-image.png`), an SVG favicon (`favicon.svg`) plus PNG /
+  apple-touch fallbacks, and a web manifest — links unfurl nicely and the tab
+  shows a peak icon.
 - **Deep links** — `#summit` (or any waypoint id) jumps to that station; `?p=0.5`
   jumps to a raw progress along the climb.
 - **Weight** — the one heavy asset is Three.js (~258 KB gzipped over the wire,

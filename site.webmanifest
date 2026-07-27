@@ -1,0 +1,14 @@
+{
+  "name": "The Ascent — Rahul Saharan",
+  "short_name": "The Ascent",
+  "description": "Rahul Saharan — Backend Lead. An interactive 3D portfolio.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "icons": [
+    { "src": "favicon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "favicon.png", "type": "image/png", "sizes": "64x64" },
+    { "src": "apple-touch-icon.png", "type": "image/png", "sizes": "180x180" }
+  ]
+}
