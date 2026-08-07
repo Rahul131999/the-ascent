@@ -12,9 +12,8 @@ export const profile = {
   location: "Gurgaon, India",
   email: "rahulsaharan13@gmail.com",
   socials: [
-    // TODO: replace the "#" links with your real GitHub / LinkedIn URLs.
-    { label: "GitHub", url: "#" },
-    { label: "LinkedIn", url: "#" },
+    { label: "GitHub", url: "https://github.com/Rahul131999" },
+    { label: "LinkedIn", url: "https://www.linkedin.com/in/rahul-saharan/" },
     { label: "Email", url: "mailto:rahulsaharan13@gmail.com" },
   ],
 };
@@ -94,6 +93,7 @@ export const waypoints = [
       },
       {
         name: "Telemedicine Video Streaming",
+        url: "https://ciplamedflix.com",
         blurb:
           "Secure real-time video streaming for doctors, and a telemedicine platform " +
           "integrating Strapi CMS with an Ionic React frontend.",
